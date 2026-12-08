@@ -5,11 +5,14 @@
 * VN1-SRV1
 * VN1-SRV10
 * CL1
+* CL2
 
 ## Setup
 
 1. On **CL1**, sign in as **ad\\Administrator**.
+
 1. Run **c:\\LabResources\\Solutions\\New-UsersShare.ps1**.
+
 1. On **CL2**, sign in as **ad\Lara**.
 
 ## Introduction
@@ -27,36 +30,19 @@ On your file server, users save excessive amounts of data and inappropriate file
 
 ## Exercise 1: Manage quotas
 
-1. [Create quota templates](#task-1-create-quota-templates). The first template should have a 75 MB hard limit. It should e-mail the user, when 85 and 95 % of the limit is reached, and e-mail the user and the administrators, when 100 % is reached. In all cases an event should be logged. The second template should be a copy of the 200 MB Limit with 50 MB Extension template. It should have a 50 MB hard limit and apply the 75 MB quota template, when 100 % is reached.
-1. [Apply quotas](#task-2-apply-quotas). Apply the 75 MB Limit quota template to D:\\Shares\\IT. Auto-apply the 50 MB Limit with 25 MB Extension quota template to D:\\Shares\\Users.
-1. [Verify the effect of quotas](#task-3-verify-the-effects-of-quotas)
+1. On **CL1**, create the quota template **75 MB Limit** on **VN1-SRV10** with a hard limit of **75 MB**. Create the following notification thresholds. In all cases, log an event.
 
-    > Which capacity does a network drive mapped to one of the folders in the share \\\\VN1-SRV10\\Users?
-
-    > Which capacity is does the network drive have, after the quota limit was exceeded?
-
-    > What happens, if the quota limit on \\\\VN1-SRV10\\IT is exceeded?
-
-    > Is it possible to increase the quota limit of an individual path of an auto-applied quota?
-
-### Task 1: Create quota templates
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, create the quota template **75 MB Limit** with the following settings.
-
-    | Setting   | Value                                                       |
-    |-----------|-------------------------------------------------------------|
-    | Limit     | **75 MB**, hard quota                                       |
-    | Threshold | **85 %**: e-mail to the user, event log                     |
-    | Threshold | **95 %**: e-mail to the user, event log                     |
-    | Threshold | **100 %**: e-mail to the user and administrators, event log |
+    | Threshold | Notification                          |
+    |-----------|---------------------------------------|
+    | 85 %      | E-mail to the user                    |
+    | 95 %      | E-mail to the user                    |
+    | 100 %     | E-mail to the user and administrators |
 
     [Creating quota templates](../General/Creating-quota-templates.md)
 
-    *Note:* If you receive an error message when creating the threshold, restart VN1-SRV10 and start the task again.
+    *Note:* If you receive an error message when you create the threshold, restart VN1-SRV10 and try again.
 
-1. On **VN1-SRV10**, create the quota template **50 MB Limit with 25 MB Extension** as a copy of the template **200 MB Limit with 50 MB Extension**. Set the limit to **50 MB** (hard quota). In the threshold **Warning (100 %)**, change the command arguments to the following value, so that the template **75 MB Limit** is applied when the limit is reached.
+1. On **CL1**, create the quota template **50 MB Limit with 25 MB Extension** on **VN1-SRV10** as a copy of the template **200 MB Limit with 50 MB Extension**. Set a hard limit of **50 MB**. In the threshold **Warning (100 %)**, replace the command argument so that the template **75 MB Limit** is applied when the limit is reached. The command arguments are:
 
     ````shell
     quota modify /path:[Quota Path] /sourcetemplate:"75 MB Limit"
@@ -64,183 +50,93 @@ Perform this task on CL1.
 
     [Creating quota templates](../General/Creating-quota-templates.md)
 
-### Task 2: Apply quotas
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, apply the quota template **75 MB Limit** to **D:\\Shares\\IT**.
+1. On **CL1**, apply the quota template **75 MB Limit** to **D:\\Shares\\IT** on **VN1-SRV10**.
 
     [Applying quotas](../General/Applying-quotas.md)
 
-1. On **VN1-SRV10**, auto-apply the quota template **50 MB Limit with 25 MB Extension** to **D:\\Shares\\Users**.
+1. On **CL1**, auto-apply the quota template **50 MB Limit with 25 MB Extension** to **D:\\Shares\\Users** on **VN1-SRV10**.
 
     [Applying quotas](../General/Applying-quotas.md)
+
+    [Viewing quotas](../General/Viewing-quotas.md)
 
     > You should see an individual quota applied to each sub-folder of D:\\Shares\\Users.
 
-### Task 3: Verify the effects of quotas
+1. On **CL1**, create a folder **User11** in **\\\\VN1-SRV10\\Users** and view the quotas on **VN1-SRV10**.
 
-Perform this task on CL1.
+    [Creating folders](../General/Creating-folders.md)
 
-1. Open **File Explorer**, navigate to \\\\VN1-SRV10\\Users
-1. In File Explorer, in \\\\VN1-SRV10\\Users create a new folder with the name **User11**.
-1. Open **File Server Resource Manager**.
-1. In File Server Resource Manager, in the left pane, in the context menu of **File Server Resource Manager**, click **Connect to Another Computer...**
-1. In Connect to Another Computer, click **Another computer**, type **VN1-SRV10**, and click **OK**.
-1. In the left pane, expand **Quota Management** and click **Quotas**.
+    [Viewing quotas](../General/Viewing-quotas.md)
 
-    > You should see a the quota 50 MB Limit with 25 MB Extension applied to D:\\Shares\\Users\\User11.
+    > You should see the quota 50 MB Limit with 25 MB Extension applied to D:\\Shares\\Users\\User11.
 
-1. Open **Terminal**.
-1. Map a drive U to \\\\VN1-SRV10\\Users\\User1
+1. On **CL1**, map the drive **U:** to **\\\\VN1-SRV10\\Users\\User1** and check its capacity in the properties of the drive.
 
-    ````powershell
-    New-PSDrive -Name U -PSProvider FileSystem -Root \\VN1-SRV10\Users\User1 -Persist
-    ````
+    [Mapping a network drive](../General/Mapping-a-network-drive.md)
 
-1. Switch to **File Explorer**.
-1. In File Explorer, click **This PC**.
-1. In This PC, in the context menu of **User1 (\\\\VN1-SRV10\\Users) (U:)**, click **Properties**. On tab **General**, note the Capacity.
+    > Which capacity does a network drive mapped to one of the folders in the share \\\\VN1-SRV10\\Users have? The capacity should be 50 MB.
 
-    > The capacity should be 50 MB.
+1. On **CL1**, copy all folders from **\\\\VN1-SRV10\\it** to **U:**.
 
-1. Close **User1 (\\\\VN1-SRV10\\Users) (U:) Properties**.
-1. Copy all folders from **\\\\VN1-SRV10\\it** to **U:**. Use either File Explorer, or in **Terminal**, PowerShell.
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
-    ````powershell
-    Copy-Item \\VN1-SRV10\IT\* u:\ -Recurse
-    ````
+    > You should receive an error message that there is not enough space on the disk.
 
-    > You should receive an error message, that not enough space is on the disk.
+1. On **CL1**, check the capacity of the drive **U:** again.
 
-1. In This PC, in the context menu of **User1 (\\\\VN1-SRV10\\Users) (U:)**, click **Properties**. On tab **General**, note the Capacity.
+    > Which capacity does the network drive have, after the quota limit was exceeded? The capacity should be 75 MB now.
 
-    > The capacity should be 75 MB now.
+1. On **CL1**, retry to copy all folders from **\\\\VN1-SRV10\\it** to **U:**.
 
-1. Close **User1 (\\\\VN1-SRV10\\Users) (U:) Properties**.
-1. Retry to copy all folders from **\\\\VN1-SRV10\\it** to **U:**. Use either File Explorer, or in **Terminal**, PowerShell.
-
-    ````powershell
-    Copy-Item \\VN1-SRV10\IT\* u:\ -Recurse -Force
-    ````
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
     > The copy process should work now.
 
-1. Copy **\\\\VN1-SRV10\\c$\\LabResources\\Sample Documents\\Travel Packages** to **\\\\VN1-SRV10\\IT**. Use either File Explorer, or in **Terminal**, PowerShell.
+1. On **CL1**, copy **\\\\VN1-SRV10\\c$\\LabResources\\Sample Documents\\Travel Packages** to **\\\\VN1-SRV10\\IT**. Then, copy it to **U:**.
 
-    ````powershell
-    Copy-Item `
-        -Path '\\VN1-SRV10\c$\LabResources\Sample Documents\Travel Packages\' `
-        -Destination \\VN1-SRV10\IT\ `
-        -Recurse `
-        -Force
-    ````
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
-    > You should receive error messages, that not enough space is on the disk. Even if you try to repeat the copy command, the error message will not disappear.
+    > What happens, if the quota limit on \\\\VN1-SRV10\\IT is exceeded? You should receive error messages that there is not enough space on the disk. Even if you repeat the copy command, the error message does not disappear.
 
-1. Copy **\\\\VN1-SRV10\\c$\\LabResources\\Sample Documents\\Travel Packages** to **U:**. Use either File Explorer, or in **Terminal**, PowerShell.
+1. On **CL1**, change the quota on **D:\\Shares\\Users\\User1** on **VN1-SRV10** to **100 MB** and retry to copy **Travel Packages** to **U:**.
 
-    ````powershell
-    Copy-Item `
-        -Path '\\VN1-SRV10\c$\LabResources\Sample Documents\Travel Packages\' `
-        -Destination U:\ `
-        -Recurse `
-        -Force
-    ````
+    [Changing a quota](../General/Changing-a-quota.md)
 
-    > You should receive error messages, that not enough space is on the disk. Even if you try to repeat the copy command, the error message will not disappear.
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
-1. Switch to **File Server Resource Manager**.
-1. In **Quotas**, double-click the quota on **D:\\Shares\\Users\\User1**.
-1. In Quota Properties of D:\\Shares\\Users\\User1, under **Limit**, type **100** and click **OK**.
+    > Is it possible to increase the quota limit of an individual path of an auto-applied quota? Yes, and the copy process should succeed now.
 
-    Alternatively you could use the following PowerShell commands in **Terminal**:
+1. On **CL1**, delete the folder **\\\\VN1-SRV10\\IT\\Travel Packages** and remove the mapped network drive **U:**.
 
-    ````powershell
-    Enter-PSSession VN1-SRV10
-    Set-FSRMQuota -Path D:\Shares\Users\User1\ -Size 100MB
-    Exit-PSSesseion
-    ````
+    [Deleting files and folders](../General/Deleting-files-and-folders.md)
 
-1. Retry to copy **\\\\VN1-SRV10\\c$\\LabResources\\Sample Documents\\Travel Packages** to **U:**. Use either File Explorer, or in **Terminal**, PowerShell.
-
-    ````powershell
-    Copy-Item `
-        -Path '\\VN1-SRV10\c$\LabResources\Sample Documents\Travel Packages\' `
-        -Destination U:\ `
-        -Recurse `
-        -Force
-    ````
-
-    > The copy process should succeed now.
-
-1. Delete the folder **\\\\VN1-SRV10\\IT\\Travel Packages**.
-
-    ````powershell
-    Remove-Item '\\VN1-SRV10\IT\Travel Packages' -Recurse
-
-1. Switch to **Terminal** and remove the mapped network drive.
-
-    ````powershell
-    Remove-PSDrive -Name U
-    ````
+    [Mapping a network drive](../General/Mapping-a-network-drive.md)
 
 ## Exercise 2: Manage file screening
 
-1. [Create a file screen](#task-1-create-a-file-screen) blocking all executables on D:\, but allow them on D:\Shares\IT.
-1. [Verify the effect of file screens](#task-2-verify-the-effect-of-file-screens)
-
-    > Can you copy ps1-files to the Marketing share?
-
-    > Can you copy ps1-files to the IT share?
-
-### Task 1: Create a file screen
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, create a file screen on **D:\\** with the template **Block Executable Files**. Create a file screen exception for the file group **Executable Files** on **D:\\Shares\\IT**.
+1. On **CL1**, create a file screen on **D:\\** on **VN1-SRV10** with the template **Block Executable Files**. Create a file screen exception for the file group **Executable Files** on **D:\\Shares\\IT**.
 
     [Creating file screens](../General/Creating-file-screens.md)
 
-### Task 2: Verify the effect of file screens
+1. On **CL1**, copy some ps1-files from **C:\\LabResources\\Solutions** to **\\\\VN1-SRV10\\Marketing**. Then, make a copy of any other file in **\\\\VN1-SRV10\\Marketing**.
 
-Perform this task on CL1.
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
-1. Copy some ps1-files from **C:\\LabResources\\Solutions** to **\\\\VN1-SRV10\\Marketing**.
+    > Can you copy ps1-files to the Marketing share? You will receive an Access denied error message. Copying any other file succeeds, which proves that permissions are not the problem.
 
-    > You will receive an 'Access denied' error message.
+1. On **CL1**, copy some ps1-files from **C:\\LabResources\\Solutions** to **\\\\VN1-SRV10\\IT**.
 
-1. In **\\\\VN1-SRV10\\Marketing** try to make a copy of any other file.
+    [Copying files and folders](../General/Copying-files-and-folders.md)
 
-    > The process should succeed, which proves, that permissions are not the problem.
-
-1. Copy some ps1-files from **C:\\LabResources\\Solutions** to **\\\\VN1-SRV10\\IT**.
-
-    > The process should succeed.
+    > Can you copy ps1-files to the IT share? The process should succeed.
 
 ## Exercise 3: Use folder management properties
 
-1. [Add a value to the Folder Usage property](#task-1-add-a-value-to-the-folder-usage-property) called Setup files
-1. [Set the Folder Usage property](#task-2-set-the-folder-usage-property) of D:\Shares\Users to User Files, and of all other folders in D:\Shares to Group Files.
-1. [Create an Access Denied Assistance Message](#task-3-create-an-access-denied-assistance-message-for-a-folder) for a folder. Access denied for D:\Shares\Finance should generate the following text:
-
-    Access to finance data is restricted. Please contact the finance manager to gain access.
-
-1. [Verify the user-friendly access denied messages](#task-4-verify-the-user-friendly-access-denied-message)
-
-### Task 1: Add a value to the Folder Usage property
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, add the value **Setup Files** to the classification property **Folder Usage** (```FolderUsage_MS```).
+1. On **CL1**, add the value **Setup Files** to the classification property **Folder Usage** (```FolderUsage_MS```) on **VN1-SRV10**.
 
     [Adding a value to a classification property](../General/Adding-a-value-to-a-classification-property.md)
 
-### Task 2: Set the Folder Usage property
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, set the folder usage property as follows.
+1. On **CL1**, set the folder usage property on **VN1-SRV10** as follows.
 
     | Folder                | Folder Usage |
     |-----------------------|--------------|
@@ -251,30 +147,17 @@ Perform this task on CL1.
 
     [Setting folder management properties](../General/Setting-folder-management-properties.md)
 
-### Task 3: Create an Access Denied Assistance Message for a folder
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, set the property **Access-Denied Assistance Message** (```AccessDeniedMessage_MS```) of **D:\\Shares\\Finance** to **Access to finance data is restricted. Please contact the finance manager to gain access.**
+1. On **CL1**, set the property **Access-Denied Assistance Message** (```AccessDeniedMessage_MS```) of **D:\\Shares\\Finance** on **VN1-SRV10** to **Access to finance data is restricted. Please contact the finance manager to gain access.**
 
     [Setting folder management properties](../General/Setting-folder-management-properties.md)
 
-### Task 4: Verify the user-friendly access denied message
+1. On **CL2**, in **File Explorer**, navigate to **\\\\VN1-SRV10** and open the folders **Marketing** and **Finance**.
 
-Perform this task on CL2.
-
-1. In **File Explorer**, navigate to **\\\\VN1-SRV10**.
-1. In \\\\VN1-SRV10 double-click **Marketing**.
-
-    > You should see a custom error message as in [figure 1].
+    > You should see a custom error message for Marketing as in [figure 1] and for Finance as in [figure 2].
 
     ![Access denied message with a standard assistance message][figure 1]
 
     *Figure 1: Access denied message with a standard assistance message*
-
-1. In \\\\VN1-SRV10 double-click **Finance**.
-
-    > You should see a custom error message as in [figure 2].
 
     ![Access denied message with a folder-specific assistance message][figure 2]
 
@@ -282,8 +165,11 @@ Perform this task on CL2.
 
 ## Exercise 4: Manage classification
 
-1. [Add a local property](#task-1-add-a-local-property) named Confidentiality with the possible values Confidential, PII, and Secret.
-1. [Create classification rules](#task-2-create-classification-rules) for all group files according to the table below.
+1. On **CL1**, create the local classification property **Confidentiality** on **VN1-SRV10** of the type **Single Choice** with the possible values **Confidential**, **PII**, and **Secret**.
+
+    [Creating a local classification property](../General/Creating-a-local-classification-property.md)
+
+1. On **CL1**, create the following classification rules on **VN1-SRV10**. The rules apply to the folder usage **Group Files** and **User Files**, assign the property **Confidentiality**, and use the classification method **Content Classifier**.
 
     | Rule name                                          | Confidentiality | Expression Type | Expression  |
     |----------------------------------------------------|-----------------|-----------------|-------------|
@@ -291,77 +177,46 @@ Perform this task on CL2.
     | On vertraulich set confidentiality to confidential | Confidential    | String          | vertraulich |
     | On tax set confidentiality to secret               | Secret          | String          | tax         |
 
-1. [Run the classification](#task-3-run-the-classification)
-
-### Task 1: Add a local property
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, create the local classification property **Confidentiality** of the type **Single Choice** with the possible values **Confidential**, **PII**, and **Secret**.
-
-    [Creating a local classification property](../General/Creating-a-local-classification-property.md)
-
-### Task 2: Create classification rules
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, create the classification rules according to the table in the exercise overview. The rules apply to the property **Confidentiality**, the classification method **Content Classifier**, and the folder usage **Group Files** and **User Files**.
-
     [Creating classification rules](../General/Creating-classification-rules.md)
 
-### Task 3: Run the classification
-
-Perform this task on CL1.
-
-You will verify the classification in the next exercise.
-
-1. On **VN1-SRV10**, run the classification.
+1. On **CL1**, run the classification on **VN1-SRV10**. You will verify the classification in the next exercise.
 
     [Running the classification](../General/Running-the-classification.md)
 
 ## Exercise 5: Create storage reports
 
-1. [Schedule a report task](#task-1-schedule-a-report-task) including all default reports for every Monday at 7:00 and run the task.
-1. [Review the reports](#task-2-review-the-reports)
-
-    > Which files are confidential, secret, or contain PII?
-
-    > Why does the file screen audit report not list anything?
-
-    > What are the largest files?
-
-### Task 1: Schedule a report task
-
-Perform this task on CL1.
-
-1. On **VN1-SRV10**, create the storage report task **All reports** and run it. Use the following settings.
-
-    | Setting  | Value                                                                        |
-    |----------|------------------------------------------------------------------------------|
-    | Reports  | All default reports and **Files by Property** (property **Confidentiality**) |
-    | Scope    | **Group Files** and **User Files**                                           |
-    | Schedule | Every Monday at **07:00**, limited to 2 hours                                |
+1. On **CL1**, create the storage report task **All reports** on **VN1-SRV10** and run it. Include all default reports and the report **Files by Property** with the property **Confidentiality**. The scope is **Group Files** and **User Files**. Schedule the task for every Monday at **07:00** with a limit of 2 hours.
 
     [Scheduling a storage report task](../General/Scheduling-a-storage-report-task.md)
 
-### Task 2: Review the reports
-
-Perform this task on CL1.
-
-1. In **File Explorer**, navigate to **\\\\VN1-SRV10\\IT\\StorageReports\\Interactive**.
-1. Review each report.
+1. On **CL1**, in **File Explorer**, navigate to **\\\\VN1-SRV10\\IT\\StorageReports\\Interactive** and review each report.
 
     > Which files are confidential, secret, or contain PII?
 
-    > The file screen audit report does not list anything, because there are no violations of file screens.
+    > Why does the file screen audit report not list anything? There are no violations of file screens.
 
     > What are the largest files?
 
 ## Exercise 6: Create a file management task
 
-1. [Create a file management task to archive files](#task-1-create-a-file-management-tasks-to-archive-files) with any confidentiality level 365 days after they have been last modified to D:\Archive.
-1. [Run the file management task](#task-2-run-the-file-management-task)
-1. [Review the results of the file management task](#task-3-review-the-results-of-the-file-management-task)
+*Note:* In a real-world scenario, you would configure notifications. Because notifications would delay the expiration of the files, they are not used in this lab. However, you may want to review the settings for notifications.
+
+1. On **CL1**, create the file management task **Expire files with confidentiality level after 365 days** on **VN1-SRV10**. Use the following settings.
+
+    | Setting   | Value                                                                        |
+    |-----------|------------------------------------------------------------------------------|
+    | Scope     | **Group Files** and **User Files**                                           |
+    | Action    | File expiration to **D:\\Archive**                                           |
+    | Condition | Property **Confidentiality** exists and 365 days since the last modification |
+    | Schedule  | Every Saturday at **07:00**                                                  |
+
+    [Creating a file management task](../General/Creating-a-file-management-task.md)
+
+1. On **CL1**, run the file management task **Expire files with confidentiality level after 365 days** on **VN1-SRV10**.
+
+    [Running a file management task](../General/Running-a-file-management-task.md)
+
+1. On **CL1**, in **File Explorer**, navigate to **\\\\VN1-SRV10\\IT\\StorageReports\\Interactive** and open the latest HTML file with a name starting with **FileManagement-Expire files with confidentiality level after 365 days**.
 
     > Which files expired?
 
