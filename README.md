@@ -4,7 +4,7 @@ This repository contains labs for various courses.
 
 Course tables of contents:
 
-* [WinFSM: Table of contents](WinFSM.md)
+* [Windows Server: File Server Management](WinFSM.md)
 
 See also **Issues**, not only containing current known issues with possible solutions, but also allows to raise new issues.
 
