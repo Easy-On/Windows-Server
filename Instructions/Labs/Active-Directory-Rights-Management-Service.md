@@ -57,289 +57,101 @@ To prevent leaks of confidential documents from your organization, you configure
 
 ### Task 1: Create a service account
 
-#### Desktop Experience
-
 Perform this task on CL1.
 
-1. Open **Active Directory Administrative Center**.
-1. In Active Directory Administrative Center, click **ad (local)**
-1. In the context-menu of **ad (local)**, click **New**, **Organizational Unit**.
-1. In Create Organizational Unit, in **Name**, type **Service Accounts** and click **OK**.
-1. In **Active Directory Administrative Center**, in the middle pane, double-click **Service Accounts**.
-1. In the context-menu of an empty space in the middle pane, click **New**, **User**.
-1. In Create User, in **Full name**, type **Active Directory Rights Management Service Account**. 
-1. In **User UPN logon**, type **SvcRMS**. 
-1. In **Password** and **Confirm password**, type a secure password.
-1. Click **Other password options**.
-1. Activate the checkbox **Password never expires**.
-1. Click **OK**.
+1. In the domain **ad.adatum.com**, create the organizational unit **Service Accounts**.
 
-#### PowerShell
+    [Creating organizational units](../General/Creating-organizational-units.md)
 
-Perform this task on CL1.
+1. In the organizational unit **Service Accounts**, create the service account with the following settings.
 
-1. Open **Terminal**.
-1. Create an organization unit for **Service Accounts**.
+    | Setting   | Value                                                  |
+    |-----------|--------------------------------------------------------|
+    | Full name | **Active Directory Rights Management Service Account** |
+    | Logon     | **SvcRMS** (**SvcRMS@ad.adatum.com**)                  |
+    | Password  | a secure password that never expires                   |
 
-    ````powershell
-    $organizationalUnit = New-ADOrganizationalUnit `
-        -Path 'DC=ad, DC=adatum, DC=com' `
-        -Name 'Service Accounts' `
-        -PassThru
-    ````
-
-1. Create a service account for Active Directory Rights Management.
-
-    ````powershell
-    $user = New-ADUser `
-        -Path $organizationalUnit.DistinguishedName `
-        -Name 'Active Directory Rights Management Service Account' `
-        -UserPrincipalName 'SvcRMS@ad.adatum.com' `
-        -SamAccountName SvcRMS `
-        -PasswordNeverExpires $true `
-        -PassThru
-    ````
-
-1. Set the password for the service account.
-
-    ````powershell
-    $user | Set-ADAccountPassword -Reset
-    ````
-
-    Beside **Password** and **Repeat Password**, enter a secure password.
-
-1. Set the service account to not require password change at logon and enable the account.
-
-    ````powershell
-    $user | Set-ADUser -ChangePasswordAtLogon $false
-    $user | Enable-ADAccount
-    ````
+    [Creating a service account](../General/Creating-a-service-account.md)
 
 ### Task 2: Create DNS A records
 
-#### Desktop Experience
-
 Perform this task on CL1.
 
-1. Open **DNS**.
-1. In the dialog **Connect to DNS Server**, click **The following computer**, type **VN1-SRV1**, and click **OK**.
-1. In **DNS Manager**, click **VN1-SRV1**.
-1. Expand **VN1-SRV1**, **Forward Lookup Zones**.
-1. Click **ad.adatum.com**.
-1. In the context-menu of **ad.adatum.com**, click **New Host (A or AAAA)...**
-1. In New Host, under **Name**, type **rms**, under IP address, type **10.1.2.8** and click **Add Host**.
-1. In the dialog **The host record rms.ad.adatum.com was successfully created.**, click **OK**.
-1. In **New Host**, under **Name**, type **rms**, under IP address, type **10.1.2.16** and click **Add Host**.
-1. In the dialog **The host record rms.ad.adatum.com was successfully created.**, click **OK**.
-1. In **New Host**, under **Name**, type **rmsdb**, under IP address, type **10.1.1.24** and click **Add Host**.
-1. In **New Host**, click **Done**.
+1. On **VN1-SRV1**, in the zone **ad.adatum.com**, create the following host records.
 
-#### PowerShell
+    | Name  | IP address |
+    |-------|------------|
+    | rms   | 10.1.2.8   |
+    | rms   | 10.1.2.16  |
+    | rmsdb | 10.1.1.24  |
 
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Create a new CIM session to VN1-SRV1.
-
-    ````powershell
-    $session = New-CimSession VN1-SRV1
-    ````
-
-1. On VN1-SRV1, add an A record with the name **rmsdb** pointing to **10.1.1.24**.
-
-    ````powershell
-    Add-DnsServerResourceRecordA `
-        -Name rmsdb `
-        -ZoneName ad.adatum.com `
-        -IPv4Address 10.1.1.24 `
-        -Session $session 
-    ````
-
-1. On VN1-SRV1, add A records with the name **rms** pointing to **10.1.2.8** and **10.1.2.16**.
-
-    ````powershell
-    '10.1.2.8', '10.1.2.16' | ForEach-Object { 
-        Add-DnsServerResourceRecordA `
-            -Name rms `
-            -ZoneName ad.adatum.com `
-            -IPv4Address $PSItem `
-            -Session $session 
-        }
-    ````
-
-1. Remove the session
-
-    ````powershell
-    Remove-CimSession $session
-    ````
+    [Creating DNS host records](../General/Creating-DNS-host-records.md)
 
 ### Task 3: Configure a group policy for Internet options to assign all https sites in the domain to the Intranet zone
 
-#### Desktop Experience
-
 Perform this task on CL1.
 
-1. Open **Group Policy Management**.
-1. In Group Policy Management, expand **Forest: ad.adatum.com**, **Domains**, **ad.adatum.com**.
-1. In the context-menu of **ad.adatum.com**, click **Create a GPO in this domain, and Link it here...**
-1. In New GPO, under **Name**, type **Custom User Internet Settings**.
-1. In the context-menu of **Custom User Internet Settings**, click **Edit**.
-1. In Group Policy Management Editor, expand **User Configuration**, **Policies**, **Administrative Templates**, **Windows Components,** **Internet Explorer**, **Internet Control Panel**, and click **Security Page**.
-1. In the right pane, double-click **Site to Zone Assignment List**.
-1. In Site to Zone Assignment List, cick **Enabled** and, under **Options**, click **Show...**.
-1. In Show Contents, in the column **Value name**, type **https://*.ad.adatum.com**, in the column **Value**, type **1**, and click **OK**.
-1. In **Site to Zone Assignment List**, click **OK**.
-1. Close **Group Policy Management Editor**.
+1. Create the group policy object **Custom User Internet Settings** and link it to the domain **ad.adatum.com**.
 
-#### PowerShell
+    [Creating a group policy object](../General/Creating-a-group-policy-object.md)
 
-Perform this task on CL1.
+    [Linking a group policy object](../General/Linking-a-group-policy-object.md)
 
-1. Run **Terminal** as Administrator.
-1. Create a new group policy object.
+1. Configure the site to zone assignment **https://\*.ad.adatum.com** to the zone **1** (Intranet) in the group policy object.
 
-    ````powershell
-    $gpo = New-GPO -Name 'Custom User Internet Settings'
-    ````
+    #### Group Policy Management Editor
 
-1. Configure **https://*.ad.adatum.com** to be in the **Intranet** zone.
+    1. Open **Group Policy Management**.
+    1. In Group Policy Management, expand **Forest: ad.adatum.com**, **Domains**, **ad.adatum.com**, and click **Group Policy Objects**.
+    1. In the context menu of **Custom User Internet Settings**, click **Edit**.
+    1. In Group Policy Management Editor, expand **User Configuration**, **Policies**, **Administrative Templates**, **Windows Components**, **Internet Explorer**, **Internet Control Panel**, and click **Security Page**.
+    1. In the right pane, double-click **Site to Zone Assignment List**.
+    1. In Site to Zone Assignment List, click **Enabled** and, under **Options**, click **Show...**
+    1. In Show Contents, in the column **Value name**, type **https://\*.ad.adatum.com**, in the column **Value**, type **1**, and click **OK**.
+    1. In **Site to Zone Assignment List**, click **OK**.
+    1. Close **Group Policy Management Editor**.
 
-    ````powershell
-    $key = `
-        'HKCU\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
-    $gpo | Set-GPRegistryValue `
-        -Key $key `
-        -ValueName 'ListBox_Support_ZoneMapKey' `
-        -Type DWord `
-        -Value 1
-    $gpo | Set-GPRegistryValue `
-        -Key "$key\ZoneMapKey" `
-        -ValueName 'https://*.ad.adatum.com' `
-        -Type String `
-        -Value 1
-    $gpo | Set-GPRegistryValue `
-        -Key "$key\ZoneMap\Domains\adatum.com\*.ad" `
-        -ValueName '' `
-        -Type DWord `
-        -Value 1
-    ````
+    #### PowerShell
 
-1. Link the group policy object to the domain.
+    1. Run **Terminal** as Administrator.
+    1. Configure the policy setting.
 
-    ````powershell
-    $gpo | New-GPLink -Target 'dc=ad, dc=adatum, dc=com'
-    ````
+        ````powershell
+        $gpo = Get-GPO -Name 'Custom User Internet Settings'
+        $key = `
+            'HKCU\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings'
+        $gpo | Set-GPRegistryValue `
+            -Key $key `
+            -ValueName 'ListBox_Support_ZoneMapKey' `
+            -Type DWord `
+            -Value 1
+        $gpo | Set-GPRegistryValue `
+            -Key "$key\ZoneMapKey" `
+            -ValueName 'https://*.ad.adatum.com' `
+            -Type String `
+            -Value 1
+        $gpo | Set-GPRegistryValue `
+            -Key "$key\ZoneMap\Domains\adatum.com\*.ad" `
+            -ValueName '' `
+            -Type DWord `
+            -Value 1
+        ````
 
 ### Task 4: Install Active Directory Rights Managment Server Role
 
-#### Desktop Experience
-
 Perform this task on CL1.
 
-1. Open Server Manager.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Reatures**.
-1. In the Add Rules and Features Wizard, on the page **Before You Begin**, click **Next >**.
-1. On the page **Installation Type**, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On the page **Server Selection**, click **VN2-SRV1.ad.adatum.com** and click **Next >**.
-1. On the page **Server Roles**, activate the checkbox next to **Active Directory Rights Management Services**
-1. In the dialog **Add Roles and Features Wizard**, click **Add Features**.
-1. On the page click **Next >**.
-1. On the page **Features**, click **Next >**.
-1. On the page **AD RMS**, click **Next >**.
-1. On the page **Role Services**, click **Next >**.
-1. On the page **Web Server Role (IIS)**, click **Next >**.
-1. On the page **Role Services**, click **Next >**.
-1. On the page **Confirmation**, verify your selection and click **Install**.
-1. On the page **Results**, wait for the installation to succeed, then click **Close**.
+1. On **VN2-SRV1** and **VN2-SRV2**, install the role **Active Directory Rights Management Services** with the role service **Active Directory Rights Management Server** (```ADRMS-Server```) and the management tools, including the **Web Server Management Console** (```Web-Mgmt-Console```).
 
-Repeat the steps of this task to install the role on **VN2-SRV2**.
-
-#### Windows Admin Center
-
-Perform these steps on CL1.
-
-1. Using Microsoft Edge, navigate to <https://admincenter>.
-1. In Windows Admin Center, on the connections page, click **Add**.
-1. In the panel **Add or create resources**, under **Server**, click **Add**.
-1. On the tab **Add one**, in **Server name**, enter **VN2-SRV1**.
-1. After VN2-SRV1 was found, click **Add**.
-1. Click **VN2-SRV1**.
-1. Connected to VN2-SRV1.ad.adatum.com, under **Tools**, click **Roles & features**.
-1. In Roles and features, expand **Active Directory Rights Management Services**.
-1. Activate the checkbox beside **Active Directory Rights Management Server**.
-1. Expand **Web Server (IIS)**, **Management Tools**.
-1. Activate the checkbox beside **IIS Management Console** and click **Install**.
-1. In the pane Install Role and Features, activate the checkbox **Reboot the server automatically, if required** and click **Yes**.
-1. After a few minutes, a notification **Install Roles and Features** appears. If you missed the notification, a small number appears beside the icon *Notifications* (in form of a bell) at the top-right of Windows Admin Center. Click the icon *Notification* and the notification **Install Roles and Features**.
-1. In the pane **Notification details**, click **Close**.
-1. In Roles and features, verify the **State** of **Active Directory Rights Management Server** is **Installed**.
-
-Repeat the steps of this task to install the role on **VN2-SRV2**.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Install Active Directory Rights Management Server on VN2-SRV1 and VN2-SRV2.
-
-    ````powershell
-    Invoke-Command -ComputerName VN2-SRV1, VN2-SRV2 -ScriptBlock {
-        Install-WindowsFeature `
-            -Name ADRMS-Server, Web-Mgmt-Console `
-            -IncludeManagementTools `
-            -Restart 
-    }
-    ````
+    [Installing roles and features on Windows Server](../General/Installing-roles-and-features-on-Windows-Server.md)
 
 ### Task 5: Request a web server certificate
 
-#### Desktop Experience
-
 Perform this task on VN2-SRV1.
 
-1. Run **gpupdate.exe**.
-1. Run **certlm.msc**.
-1. In certlm - [Certificates - Local Computer], expand **Personal** and click **Certificates**.
-1. In the context-menu of Certificates, click **All Tasks**, **Request New Certificate...**.
-1. In Certificate Enrollment, on page **Before You begin**, click **Next**.
-1. On page **Select Certificate Enrollment Policy**, ensure **Active Directory Enrollment Policy** is selected and click **Next**.
-1. On page **Request Certificates**, activate the checkbox **Web Server** and click the link **More information is required to enroll for this certificate. Click here to configure settings.**.
-1. In Certificate Properties, under **Subject name**, in the drop-down **Type**, click **Common name**.
-1. Under **Subject name**, under **Value**, type **rms.ad.adatum.com** and click the top **Add >**.
-1. Under **Alternative name**, in the drop-down **Type**, click **DNS**.
-1. Under **Alternative name**, under **Value**, type **rms.ad.adatum.com** and click the bottom **Add >**.
-1. Repeat the previous step for the values **rms**, **VN2-SRV1.ad.adatum.com**, and **VN2-SRV1**.
-1. Click **OK**.
-1. On page **Request Certificates**, click **Enroll**.
-1. On page **Certificate Installation Results**, click **Finish**.
+1. Request a web server certificate with the common name **rms.ad.adatum.com** and the DNS names **rms.ad.adatum.com**, **rms**, **VN2-SRV1.ad.adatum.com**, and **VN2-SRV1**.
 
-#### PowerShell
-
-Perform this task on VN2-SRV1.
-
-1. Run **Windows PowerShell** as Administrator.
-1. Update the group policies.
-
-    ````powershell
-    gpupdate.exe
-    ````
-
-1. Request a certificate for **rms.ad.adatum.com**.
-
-    ````powershell
-    $dnsName = @(
-        'rms.ad.adatum.com'
-        'rms'
-        'VN2-SRV1.ad.adatum.com'
-        'VN2-SRV1'
-    )
-    Get-Certificate `
-            -Template WebServer `
-            -SubjectName "cn=$($dnsName[0])" `
-            -DnsName $dnsName `
-            -CertStoreLocation 'Cert:\LocalMachine\My'
-    ````
+    [Requesting a web server certificate](../General/Requesting-a-web-server-certificate.md)
 
 ### Task 6: Create the RMS cluster
 
@@ -493,52 +305,11 @@ Perform this task on VN2-SRV1.
 
 ### Task 7: Request a web server certificate
 
-#### Desktop Experience
-
 Perform this task on VN2-SRV2.
 
-1. Run **gpupdate.exe**.
-1. Run **certlm.msc**.
-1. In certlm - [Certificates - Local Computer], expand **Personal** and click **Certificates**.
-1. In the context-menu of Certificates, click **All Tasks**, **Request New Certificate...**.
-1. In Certificate Enrollment, on page **Before You begin**, click **Next**.
-1. On page **Select Certificate Enrollment Policy**, ensure **Active Directory Enrollment Policy** is selected and click **Next**.
-1. On page **Request Certificates**, activate the checkbox **Web Server** and click the link **More information is required to enroll for this certificate. Click here to configure settings.**.
-1. In Certificate Properties, under **Subject name**, in the drop-down **Type**, click **Common name**.
-1. Under **Subject name**, under **Value**, type **rms.ad.adatum.com** and click the top **Add >**.
-1. Under **Alternative name**, in the drop-down **Type**, click **DNS**.
-1. Under **Alternative name**, under **Value**, type **rms.ad.adatum.com** and click the bottom **Add >**.
-1. Repeat the previous step for the values **rms**, **VN2-SRV2.ad.adatum.com**, and **VN2-SRV2**.
-1. Click **OK**.
-1. On page **Request Certificates**, click **Enroll**.
-1. On page **Certificate Installation Results**, click **Finish**.
+1. Request a web server certificate with the common name **rms.ad.adatum.com** and the DNS names **rms.ad.adatum.com**, **rms**, **VN2-SRV2.ad.adatum.com**, and **VN2-SRV2**.
 
-#### PowerShell
-
-Perform this task on VN2-SRV2.
-
-1. Run **Windows PowerShell** as Administrator.
-1. Update the group policies.
-
-    ````powershell
-    gpupdate.exe
-    ````
-
-1. Request a certificate for **rms.ad.adatum.com**.
-
-    ````powershell
-    $dnsName = @(
-        'rms.ad.adatum.com'
-        'rms'
-        'VN2-SRV2.ad.adatum.com'
-        'VN2-SRV2'
-    )
-    Get-Certificate `
-            -Template WebServer `
-            -SubjectName "cn=$($dnsName[0])" `
-            -DnsName $dnsName `
-            -CertStoreLocation 'Cert:\LocalMachine\My'
-    ````
+    [Requesting a web server certificate](../General/Requesting-a-web-server-certificate.md)
 
 ### Task 8: Expand the RMS cluster
 
