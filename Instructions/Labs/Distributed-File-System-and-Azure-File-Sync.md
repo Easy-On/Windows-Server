@@ -42,86 +42,37 @@ Adatum wants unify the namespace of file servers using Distributed File System. 
 
 ### Task 1: Install the DFS Namespaces role service
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Server Manager**.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Reatures**.
-1. In the Add Rules and Features Wizard, on the page **Before You Begin**, click **Next >**.
-1. On the page Installation Type, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On the page Server Selection, click **VN1-SRV6.ad.adatum.com** and click **Next >**.
-1. On the page Server Roles, expand **File and Storage Services**, **File and iSCSI Services**, and activate the checkbox next to **DFS Namespaces**.
-1. In Add features that are required for DFS Namespace, click **Add Features**.
-1. In the **Add Rules and Features Wizard**, on the page **Server Roles**, click **Next >**.
-1. On the page Features, click **Next >**.
-1. On the page Confirmation, verify your selection and click **Install**.
-1. On the page **Results**, click **Close**.
+1. On **VN1-SRV6**, install the role service **DFS Namespaces** (```FS-DFS-Namespace```).
 
-#### Windows Admin Center
-
-Perform this task on CL1.
-
-1. Using Microsoft Edge, navigate to <https://admincenter>.
-1. In Windows Admin Center, on the connections page, click **vn1-srv6.ad.adatum.com**.
-1. Connected to vn1-srv6.ad.adatum.com, under **Tools**, click **Roles & features**.
-1. In Roles and features, expand **File and Storage Services**, **File and iSCSI Services**, click **DFS Namespaces**, and click **Install**.
-1. In the pane Install Role and Features, activate the checkbox **Reboot the server automatically, if required** and click **Yes**.
-
-    After a few minutes, a notification **Install Roles and Features** appears. If you missed the notification, a small number appears beside the icon *Notifications* (in form of a bell) at the top-right of Windows Admin Center.
-
-1. Click **Windows Admin Center** to return to the connections page.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Install the DFS Namespaces role service on **VN1-SRV6**.
-
-    ````powershell
-        Install-WindowsFeature `
-            -ComputerName VN1-SRV6 `
-            -Name FS-DFS-Namespace `
-            -IncludeManagementTools `
-            -Restart
-    ````
+    [Installing roles and features on Windows Server](../General/Installing-roles-and-features-on-Windows-Server.md)
 
 ### Task 2: Create a domain-based namespace
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, in the context menu of **Namespaces**, click **New Namespace...**
-1. In New Namespace Wizard, on page Namespace Server, under **Server**, type **VN1-SRV6** and click **Next >**.
-1. On page Namespace Name and Settings, under Name, type **Company Data** and click **Next >**.
-1. On page Namespace Type, ensure **Domain-based namespace** is selected and **Enable Windows Server 2008 mode** is activated. Click **Next >**.
-1. On page Review and Create Namespace, click **Create**.
-1. On page Confirmation, click **Close**.
+1. Create a domain-based namespace with the name **Company Data** in the domain **ad.adatum.com** on the namespace server **VN1-SRV6**, using Windows Server 2008 mode.
+
+    [Creating a domain-based DFS namespace](../General/Creating-a-domain-based-DFS-namespace.md)
 
 ### Task 3: Create DFS folders
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, expand **Namespaces**.
+1. In the namespace **\\\\ad.adatum.com\\Company Data**, create the folder **Departments** without a folder target.
 
-    If you do not see **\\\\ad.adatum.com\\Company Data**, perform these steps:
+    [Creating DFS folders](../General/Creating-DFS-folders.md)
 
-    1. In the context-menu of **Namespaces**, click **Add Namespaces to Display...**
-    1. In Add Namespaces to Display, ensure **\\\\ad.adatum.com\\Company Data** is selected. Click **OK**.
+1. In the folder **Departments**, create the folders **Finance**, **IT**, and **Marketing**, with the following folder targets.
 
-1. In the context-menu of **\\\\ad.adatum.com\\Company Data**, click **New Folder...**
-1. In New Folder, under Name, type **Departments** and click **OK**.
-1. In **DFS Management**, expand **\\\\ad.adatum.com\\Company Data** and **Departments**.
-1. In the context-menu of **Departments**, click **New Folder...**
-1. In New Folder, under Name, type **Finance**. Under **Folder targets**, click **Add...**
-1. In Add Folder Target, click **Browse...**
-1. In Browse for Shared Folders, under **Server**, type **VN1-SRV10** and click **Show Shared Folders**. Click **Finance** and click **OK**.
-1. In **Add Folder Target**, under **Path to folder target**, ensure **VN1-SRV10\\Finance** is filled in, and click **OK**.
-1. In **New Folder**,  click **OK**.
+    | Folder    | Folder target            |
+    |-----------|--------------------------|
+    | Finance   | \\\\VN1-SRV10\\Finance   |
+    | IT        | \\\\VN1-SRV10\\IT        |
+    | Marketing | \\\\VN1-SRV10\\Marketing |
 
-Repeat from step 6 for the shares **IT** and **Marketing**.
+    [Creating DFS folders](../General/Creating-DFS-folders.md)
 
 ### Task 4: Validate DFS
 
@@ -163,207 +114,86 @@ Perform this task on CL1.
 
 1. [Delete replication group](#task-8-delete-replication-group)
 
-<!-- 1. [Delete DFS artifacts](#task-9-delete-dfs-artifacts) from Finance, IT, and Marketing on VN1-SRV10. -->
-
 ### Task 1: Create an Active Directory site topology
 
 Perform this task on CL1.
 
-1. Open **Active Directory Sites and Services**.
-1. In Active Directory Sites and Services, expand **Sites**.
-1. In the context-menu of **Default-First-Site-Name**, click **Rename**.
-1. Enter **VNet1**.
-1. In the context-menu of Subnets, click **New Subnet...**
-1. In New Object - Subnet, under **Prefix**, type **10.1.1.0/24**. Click **Vnet1** and click **OK**.
-1. In **Active Directory Sites and Services**, in the context-menu of **Sites**, click **New Site...**
-1. In New Object - Sites, beside **Name**, type **VNet2**. Click **DEFAULTIPSITELINK** and click **OK**.
-1. In the message box Active Directory Domain Services, click **OK**.
-1. In **Active Directory Sites and Services**, in the context-menu of Subnets, click **New Subnet...**
-1. In New Object - Subnet, under **Prefix**, type **10.1.2.0/24**. Click **Vnet2** and click **OK**.
-1. In the context-menu of **Sites**, click **New Site...**
-1. In New Object - Sites, beside **Name**, type **VNet3**. Click **DEFAULTIPSITELINK** and click **OK**.
-1. In **Active Directory Sites and Services**, in the context-menu of Subnets, click **New Subnet...**
-1. In New Object - Subnet, under **Prefix**, type **10.1.3.0/24**. Click **Vnet3** and click **OK**.
-1. Open **Terminal**.
-1. Restart **VN1-SRV6**, **VN1-SRV10**, **VN2-SRV1**, and **CL2**.
+1. Rename the site **Default-First-Site-Name** to **VNet1** and create the sites **VNet2** and **VNet3** in the site link **DEFAULTIPSITELINK**. Create the subnets according to the following table.
 
-    ````powershell
-    Restart-Computer `
-        -ComputerName VN1-SRV6, VN1-SRV10, VN2-SRV1, CL2 -Protocol WSMan -Force
-    ````
+    | Subnet      | Site  |
+    |-------------|-------|
+    | 10.1.1.0/24 | VNet1 |
+    | 10.1.2.0/24 | VNet2 |
+    | 10.1.3.0/24 | VNet3 |
 
-1. Restart CL1.
+    [Creating Active Directory sites and subnets](../General/Creating-Active-Directory-sites-and-subnets.md)
 
-    ````powershell
-    Restart-Computer
-    ````
+1. Restart **VN1-SRV6**, **VN1-SRV10**, **VN2-SRV1**, **CL2**, and then **CL1**, so that the computers recognize their new sites.
+
+    [Restarting a server](../General/Restarting-a-server.md)
 
 1. After the restart of CL1, sign in as **ad\\Administrator**.
 
 ### Task 2: Install the DFS Namespaces role service on additional server
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Server Manager**.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Reatures**.
-1. In the Add Rules and Features Wizard, on the page **Before You Begin**, click **Next >**.
-1. On the page Installation Type, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On the page Server Selection, click **VN2-SRV1.ad.adatum.com** and click **Next >**.
-1. On the page Server Roles, expand **File and Storage Services**, **File and iSCSI Services**, and activate the checkbox next to **DFS Namespaces**.
-1. In Add features that are required for DFS Namespace, click **Add Features**.
-1. In the **Add Rules and Features Wizard**, on the page **Server Roles**, click **Next >**.
-1. On the page Features, click **Next >**.
-1. On the page Confirmation, verify your selection and click **Install**.
-1. On the page **Results**, click **Close**.
+1. On **VN2-SRV1**, install the role service **DFS Namespaces** (```FS-DFS-Namespace```).
 
-#### Windows Admin Center
-
-Perform this task on CL1.
-
-1. Using Microsoft Edge, navigate to <https://admincenter>.
-1. In Windows Admin Center, on the connections page, click **vn2-srv1.ad.adatum.com**.
-1. Connected to vn2-srv1.ad.adatum.com, under **Tools**, click **Roles & features**.
-1. In Roles and features, expand **File and Storage Services**, **File and iSCSI Services**, click **DFS Namespaces**, and click **Install**.
-1. In the pane Install Role and Features, activate the checkbox **Reboot the server automatically, if required** and click **Yes**.
-
-    After a few minutes, a notification **Install Roles and Features** appears. If you missed the notification, a small number appears beside the icon *Notifications* (in form of a bell) at the top-right of Windows Admin Center.
-
-1. Click **Windows Admin Center** to return to the connections page.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Install the DFS Namespaces role service on **VN2-SRV1**.
-
-    ````powershell
-        Install-WindowsFeature `
-            -ComputerName VN2-SRV1 `
-            -Name FS-DFS-Namespace `
-            -IncludeManagementTools `
-            -Restart
-    ````
+    [Installing roles and features on Windows Server](../General/Installing-roles-and-features-on-Windows-Server.md)
 
 ### Task 3: Install the DFS Replication role service
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Server Manager**.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Reatures**.
-1. In the Add Rules and Features Wizard, on the page **Before You Begin**, click **Next >**.
-1. On the page Installation Type, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On the page Server Selection, click **VN1-SRV10.ad.adatum.com** and click **Next >**.
-1. On the page Server Roles, expand **File and Storage Services**, **File and iSCSI Services**, and activate the checkbox next to **DFS Replication**.
-1. If the dialog Add features that are required for DFS Namespace appears, click **Add Features**.
-1. In the **Add Rules and Features Wizard**, on the page **Server Roles**, click **Next >**.
-1. On the page Features, click **Next >**.
-1. On the page Confirmation, verify your selection and click **Install**.
-1. On the page **Results**, click **Close**.
+1. On **VN1-SRV10** and **VN2-SRV1**, install the role service **DFS Replication** (```FS-DFS-Replication```).
 
-Repeat from step 2 for **VN2-SRV1**.
-
-#### Windows Admin Center
-
-Perform this task on CL1.
-
-1. Using Microsoft Edge, navigate to <https://admincenter>.
-1. In Windows Admin Center, on the connections page, click **vn1-srv10.ad.adatum.com**.
-1. Connected to vn1-srv10.ad.adatum.com, under **Tools**, click **Roles & features**.
-1. In Roles and features, expand **File and Storage Services**, **File and iSCSI Services**, click **DFS Replication**, and click **Install**.
-1. In the pane Install Role and Features, activate the checkbox **Reboot the server automatically, if required** and click **Yes**.
-
-    After a few minutes, a notification **Install Roles and Features** appears. If you missed the notification, a small number appears beside the icon *Notifications* (in form of a bell) at the top-right of Windows Admin Center.
-
-1. Click **Windows Admin Center** to return to the connections page.
-
-Repeat from step 2 for **VN2-SRV1**.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Install the DFS Replication role service on **VN1-SRV10**, and **VN2-SRV1**.
-
-    ````powershell
-    Invoke-Command -ComputerName VN1-SRV10, VN2-SRV1 -ScriptBlock {
-        Install-WindowsFeature `
-            -Name FS-DFS-Replication -IncludeManagementTools -Restart
-    }
-    ````
+    [Installing roles and features on Windows Server](../General/Installing-roles-and-features-on-Windows-Server.md)
 
 ### Task 4: Add namespace server
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, expand **Namespaces** and click **\\\\ad.adatum.com\\Company Data**.
+1. Add **VN2-SRV1** as namespace server to the namespace **\\\\ad.adatum.com\\Company Data**.
 
-    If you do not see **\\\\ad.adatum.com\\Company Data**, perform these steps:
+    [Adding a namespace server](../General/Adding-a-namespace-server.md)
 
-    1. In the context-menu of **Namespaces**, click **Add Namespaces to Display...**
-    1. In Add Namespaces to Display, ensure **\\\\ad.adatum.com\\Company Data** is selected. Click **OK**.
-
-1. In the context-menu of **\\\\ad.adatum.com\\Company Data**, click **Add Namespace Server...**
-1. In Add Namespace Server, under **Namespace server**, type **VN2-SRV1** and click **OK**.
-1. In **DFS Management**, in **\\\\ad.adatum.com\\Company Data**, click the tab **Namespace Servers**.
-
-    You should see two namespace servers \\\\VN1-SRV6.ad.adatum.com\\Company Data and \\\\VN2-SRV1.ad.adatum.com\\Company Data.
+    > You should see two namespace servers \\\\VN1-SRV6.ad.adatum.com\\Company Data and \\\\VN2-SRV1.ad.adatum.com\\Company Data.
 
 ### Task 5: Replicate files
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, click **Replication**.
-1. In the context-menu of **Replication** click **New Replication Group...**
-1. In the New Replication Group Wizard, on page **Replication Group Type**, ensure **Multipurpose replication group** is selected and click **Next >**.
-1. On page Name and Domain, under **Name of replication group**, type **Department folders** and click **Next >**.
-1. On page Replication Group Members, click **Add...**
-1. In Select Computers, under **Enter the object names to select**, type **VN1-SRV10; VN2-SRV1** and click **OK**.
-1. In the **New Replication Group Wizard**, on page **Replication Group Members**, click **Next >**.
-1. On page Topology Selection, ensure **Full mesh** is selected and click **Next >**.
-1. On page Repliation Group Schedule, ensure **Replicate continuously using the specified bandwidth** is selected. Under **Bandwidth**, ensure **Full** is selected. Clic **Next >**.
-1. On page Primary member, under **Primary member**, click **VN1-SRV10** and click **Next >**.
-1. On page Folders to Replicate, click **Add...**
-1. In Add folder to Replicate, click **Browse...**
-1. In Browse For Folder, expand **D$**, **Shares**, and click **Finance**. Click **OK**.
-1. In **Add folder to Replicate**, click **OK**.
+1. On **VN2-SRV1**, create the folders **C:\\Shares\\Finance**, **C:\\Shares\\IT**, and **C:\\Shares\\Marketing**.
 
-    Repeat steps 12 - 15 for **IT** and **Marketing**.
+    ````powershell
+    Invoke-Command -ComputerName VN2-SRV1 -ScriptBlock {
+        'Finance', 'IT', 'Marketing' | ForEach-Object {
+            New-Item -Path "C:\Shares\$PSItem" -ItemType Directory -Force
+        }
+    }
+    ````
 
-1. In the **New Replication Group Wizard**, on page **Folders to Replicate**, click **Next >**.
-1. On page Local Path of Finance on Other Members, click **Edit...**
-1. In Edit, click **Enabled** and click **Browse...**
-1. In Browse For Folder, click **C$** and click **Make New Folder**. Enter **Shares**.
-1. Click **Make New Folder** and enter **Finance**.
-1. Click **OK**.
-1. In **Edit**, click **OK**.
-1. In the **New Replication Group Wizard**, on page **Local Path of Finance on Other Members**, click **Next >**.
-1. On page Local Path of IT on Other Members, click **Edit...**
-1. In Edit, click **Enabled** and click **Browse...**
-1. In Browse For Folder, under **C$** click **Shares**.
-1. Click **Make New Folder** and enter **IT**.
-1. Click **OK**.
-1. In **Edit**, click **OK**.
-1. In the **New Replication Group Wizard**, on page **Local Path of IT on Other Members**, click **Next >**.
-1. On page Local Path of Marketing on Other Members, click **Edit...**
-1. In Edit, click **Enabled** and click **Browse...**
-1. In Browse For Folder, under **C$** click **Shares**.
-1. Click **Make New Folder** and enter **Marketing**.
-1. Click **OK**.
-1. In **Edit**, click **OK**.
-1. In the **New Replication Group Wizard**, on page **Local Path of Marketing on Other Members**, click **Next >**.
-1. On page Review Settings and Create Replication Group, click **Create**.
-1. On page Confirmation, click **Close**.
-1. In the message box Replication Delay, click **OK**.
-1. In **DFS Management**, click **Department folders**.
-1. Open **File Explorer** and navigate to **\\\\VN2-SRV1\\C$\\Shares\\Finance**.
+1. Create a replication group with the following settings.
+
+    | Setting                | Value                          |
+    |------------------------|--------------------------------|
+    | Replication group type | Multipurpose replication group |
+    | Name                   | **Department folders**         |
+    | Members                | **VN1-SRV10**, **VN2-SRV1**    |
+    | Topology               | Full mesh                      |
+    | Schedule and bandwidth | Replicate continuously, Full   |
+    | Primary member         | **VN1-SRV10**                  |
+
+    | Replicated folder | Path on VN1-SRV10     | Path on VN2-SRV1      |
+    |-------------------|-----------------------|-----------------------|
+    | Finance           | D:\\Shares\\Finance   | C:\\Shares\\Finance   |
+    | IT                | D:\\Shares\\IT        | C:\\Shares\\IT        |
+    | Marketing         | D:\\Shares\\Marketing | C:\\Shares\\Marketing |
+
+    [Creating a DFS replication group](../General/Creating-a-DFS-replication-group.md)
+
+1. In **File Explorer**, navigate to **\\\\VN2-SRV1\\C$\\Shares\\Finance**.
 
     After a few moments, you should see the same files as in \\\\VN1-SRV10\\Finance.
 
@@ -373,40 +203,21 @@ You may repeat the last step for the folders **IT** and **Marketing**.
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, expand **Namespaces**, **\\\\ad.adatum.com\\Company Data**, **Departments**.
+1. On **VN2-SRV1**, create the shares **Finance**, **IT**, and **Marketing** for the folders **C:\\Shares\\Finance**, **C:\\Shares\\IT**, and **C:\\Shares\\Marketing**. Use the following share permissions.
 
-    If you do not see **\\\\ad.adatum.com\\Company Data**, perform these steps:
+    | Account               | Permission   |
+    |-----------------------|--------------|
+    | Administrators        | Full Control |
+    | \<Share name\> Modify | Change       |
+    | \<Share name\> Read   | Read         |
 
-    1. In the context-menu of **Namespaces**, click **Add Namespaces to Display...**
-    1. In Add Namespaces to Display, ensure **\\\\ad.adatum.com\\Company Data** is selected. Click **OK**.
+    Remove the permission for **Everyone**.
 
-1. Click **Finance**.
-1. In the context-menu of **Finance**, click **Add Folder Target...**
-1. In New Folder Target, click **Browse...**
-1. In Browse for Shared Folders, under **Server**, type **VN2-SRV1** and click **Show Shared Folders**.
+    [Creating shares](../General/Creating-shares.md)
 
-    There is no share for Finance yet. Therefore, you must create one.
+1. In the folders **Finance**, **IT**, and **Marketing** in the folder **Departments**, add the folder targets **\\\\VN2-SRV1\\Finance**, **\\\\VN2-SRV1\\IT**, and **\\\\VN2-SRV1\\Marketing**. Do not create a replication group, as you created it in the previous task.
 
-1. Click **New Shared Folder...**
-1. In Create Share, under **Share name**, type **Finance**.
-1. Under **Local path of shared folder**, click **Browse...**
-1. In Browse For Folder, expand **c$**, **Shares**, and click **Finance**. Click **OK**.
-1. In **Create Share**, click **Use custom permissions** and click **Customize...**
-1. In Permissions for Finance, click **Add...**.
-1. In Select Users, Computers, Service Accounts, or Groups, under **Enter the object names to select**, type **Finance Read; Finance Modify; Administrators** and click **OK**.
-1. In **Permissions for Finance**, click **Administrators** and activate the checkbox in the row **Full Control** and the column **Allow**.
-1. Click **Finance Modify** and activate the checkbox in the row **Change** and the column **Allow**.
-1. Click **Everyone** and click **Remove**.
-1. Click **OK**.
-1. In **Create Share**, click **OK**.
-1. In **Browse for Shared Folders**, ensure **Finance** is selected and click **OK**.
-1. In **New Folder Target**, ensure under **Path to folder target**, **\\\\VN2-SRV1\\Finance** is filled in and click **OK**.
-1. In the message box **Replication**, click **No**.
-
-    You created the replication group in the previous task.
-
-Repeat from step 3 for **IT** and **Marketing**.
+    [Adding a DFS folder target](../General/Adding-a-DFS-folder-target.md)
 
 ### Task 7: Validate DFS-R and DFS targets
 
@@ -437,27 +248,9 @@ If time permits, you may also check the Finance and the Marketing folders.
 
 Perform this task on CL1.
 
-1. Open **DFS Management**.
-1. In DFS Management, click **Replication**.
-1. In the middle pane, in the context-menu of **Department folders**, click **Delete**.
+1. Remove the replication group **Department folders**.
 
-    If you do not see Department folders, perform these steps:
-
-    1. In the context-menu of **Replication**, click **Add Replication Groups to Display**.
-    1. In Add Replication Groups to Display, click **Department folders** and click **OK**
-
-1. In Confirm Delete Replication Group, click **Yes, delete the replication group, stop replicating all associated replicated folders, and delete all members of the replication group** and click **OK**.
-
-<!-- ### Task 9: Delete DFS artifacts
-
-Perform this task on CL1.
-
-1. Open **File Explorer**.
-1. In File Explorer, at the top, click the ellipsis, and click **Options**.
-1. In Folder Options, click the tab **View**.
-1. On the tab View, under **Advanced settings**, click **Show hidden files, folders, and drives** and deactivate **Hide protected operting system files (Recommended)**.
-1. In **File Explorer**, navigate to **\\\\VN1-SRV10\\Finance**.
-1. In Finance, delete **\_\_DFSR_DIAGNOSTIS-TEST_FOLDER\_\_** and **DfsrPrivate**. -->
+    [Removing a DFS replication group](../General/Removing-a-DFS-replication-group.md)
 
 ## Exercise 3: Replicating files with Azure File Sync
 
@@ -549,96 +342,25 @@ Perform this task on VN2-SRV1.
 
 Perform this task on CL1.
 
-1. Open **Microsoft Edge** and navigate to <https://admincenter>.
-1. In Windows Admin Center, on the connections page, click **vn1-srv10.ad.adatum.com**.
-1. Connected to vn1-srv10.ad.adatum.com, under **Tools**, click **Azure File Sync**.
-1. In Azure File Sync, click **Sync a folder**.
-1. In the pane Sync a folder, under **Local folder name**, click **Browse**.
-1. In Select a folder to sync, double-click **NTFS 1TB (D:)**, double-click **Shares**, click **Finance**, and click **OK**.
-1. Under **Sync group**, ensure **Create new** is selected and, below, type **Finance**.
-1. Under **Azure file share to sync with**, ensure **Create new** is selected and, below, type **finance**.
-1. Under **Resource group**, click **WinFSM**.
-1. Under Storage account, ensure **Create new** is selected and, below, type a globally unique name, e.g. the first letters of your first and last name, followed by **dfs**. You must not upper case or special characters.
-1. Under **Storage performance**, ensure **Standard** is selected.
-1. Under **Data replication**, click **Geo-redundant storage (GRS)**.
-1. Click **Set up sync**.
+1. On **VN1-SRV10**, create a sync group **Finance** with the local folder **D:\\Shares\\Finance**, the Azure file share **finance**, and the resource group **WinFSM**. Use a new storage account with a globally unique name, for example the first letters of your first and last name, followed by **dfs**, the performance **Standard**, and the redundancy **Geo-redundant storage (GRS)**.
 
-    If the setup fails, perform [Alternative steps](#alternative-steps)
+    [Creating an Azure File Sync sync group](../General/Creating-an-Azure-File-Sync-sync-group.md)
 
-If time permits, repeat this task from step 4 for the IT and Marketing shares.
+1. If you created the sync group using the Azure portal or PowerShell, add the server endpoint **D:\\Shares\\Finance** on **VN1-SRV10** and let the server overwrite the content in the Azure file share (server authoritative).
 
-#### Alternative steps
+    [Adding an Azure File Sync server endpoint](../General/Adding-an-Azure-File-Sync-server-endpoint.md)
 
-Perform this task on CL1.
-
-1. Open **Microsoft Edge**, navigate to <https://portal.azure.com> and sign in if necessary.
-1. In Microsoft Azure, click **Create a resource**.
-
-    Note: Depending on your settings, this command is on the Home screen, in menu on the side, or in the hamburger menu.
-
-1. In Create a resource, click **Storage** and click **Storage account**.
-1. In Create a storage account, in **Subscription**, ensure the correct subscription is selected.
-1. Under **Resource group**, click **Create new**, type **WinFSM** and click **OK**.
-1. Beside **Storage account name**, type a unique name, e.g., the first letters of your first and last name and **dfs**. You must not use upper case or any special characters. If you see an error message below the field, fix that error.
-1. Beside **Region**, click a region close to you, e.g., **(Europe) West Europe**.1
-1. Beside **Performance**, ensure **Standard** is selected.
-1. Beside **Redundancy**, ensure **Geo-redundant storage (GRS)** is selected. Deactivate **Make read access to data available in the event of regional unavailability**.
-1. Click **Review**.
-1. Click **Create**.
-
-    Wait until the deployment is complete. This should take less than 30 seconds.
-
-1. Click **Go to resource** or, in the search box at the top, type the name of the storage account, you just created.
-1. In the storage account, under **Data storage**, click **File shares**.
-1. In File shares, click **+ File share**.
-1. In the pane New file share, under **Name**, type **finance**. Under **Tier**, click **Hot**. Click **Create**.
-1. In the search box at the top, type **Storage Sync Services** and click **Storage Sync Services**.
-1. Under Storage Sync Services, click the storage sync service, you created in the previous task.
-1. Under the Storage Sync Service, click the sync group **Finance**.
-
-    If you do not see the sync group Finance, follow these steps:
-
-    1. Click  **+ Sync group**.
-    1. In Sync group, beside **Sync group name**, type **Finance**.
-    1. Beside **Subscription**, select the subscription you used in the previous step.
-    1. Click **Select storage account**.
-    1. In Choose storage account, click the storage account, you just created.
-    1. Under **Azure File Share**, click **finance**.
-    1. Click **Create**.
-
-    In the Sync group finance, if you do not see a Cloud endpoint **finance**, follow these steps:
-
-    1. Click **Add cloud endpoint**.
-    1. Beside **Subscription**, select the subscription you used in the previous step.
-    1. Click **Select storage account**.
-    1. In Choose storage account, click the storage account, you just created.
-    1. Under **Azure File Share**, click **finance**.
-    1. Click **Create**.
-
-    Wait for the cloud endpoint to provision. This takes a few seconds.
-
-1. Click **Add server endpoint**.
-1. In the pane Add server endpoint, under **Registered Server**, click **VN1-SRV10.ad.adatum.com**. Under **Path**, type **D:\\Shares\\Finance**.
-1. Expand **Initial Sync** and clcik **Authoritatively overwrite files and folders in the Azure file share with content in this server's path. This option avoids file conflicts**.
-1. Click **Create**.
-
-    Wait for the server endpoint to provision. This takes less than a minute.
-
-If time permits, repeat this task from step 12 for the IT and Marketing shares.
+If time permits, repeat this task for the IT and Marketing shares.
 
 ### Task 6: Add server endpoint
 
 Perform this task on CL1.
 
-1. Open **Microsoft Edge**, navigate to <https://portal.azure.com> and sign in if necessary.
-1. In the search box at the top, type **Storage Sync Services** and click **Storage Sync Services**.
-1. Under Storage Sync Services, click the storage sync service, you created in the previous task.
-1. Under **Sync**, click **Sync groups**.
-1. In Sync groups, click **Finance**.
-1. In Finance, click **Add server endpoint**.
-1. In the pane Add server endpoint, under **Registered Server**, click **VN2-SRV1.ad.adatum.com**. Under **Path**, type **C:\\Shares\\Finance** and click **Create**.
+1. In the sync group **Finance**, add the server endpoint **C:\\Shares\\Finance** on **VN2-SRV1**.
 
-If time permits, repeat this task from step 4 for the IT and Marketing sync groups.
+    [Adding an Azure File Sync server endpoint](../General/Adding-an-Azure-File-Sync-server-endpoint.md)
+
+If time permits, repeat this task for the IT and Marketing sync groups.
 
 ### Task 7: Validate DFS with Azure File Sync
 
@@ -665,14 +387,10 @@ If time permits, repeat from step 4 for the Marketing and IT shares.
 
 ### Task 8: Remove server endpoints
 
-1. Open **Microsoft Edge**, navigate to <https://portal.azure.com> and sign in if necessary.
-1. In the search box at the top, type **Storage Sync Services** and click **Storage Sync Services**.
-1. Under Storage Sync Services, click the storage sync service, you created in the previous task.
-1. Under **Sync**, click **Sync groups**.
-1. In Sync groups, click **Finance**.
-1. In the sync group Finance, under **2 server endpoints**, click **VN1-SRV10.ad.adatum.com**.
-1. In the pane Server Endpoint Properties, click **Delete**.
-1. In Delete server endpoint, click **I want to delete my server endpoint and stop using this Azure file share**.
-1. On tab Confirmation, review the steps, activate **I'm ready to delete the server endpoint** and click **Delete**.
+Perform this task on CL1.
 
-Repeat from step 6 for **VN2-SRV1.ad.adatum.com**.
+1. Remove the server endpoints of **VN1-SRV10** and **VN2-SRV1** from the sync group **Finance**.
+
+    [Removing an Azure File Sync server endpoint](../General/Removing-an-Azure-File-Sync-server-endpoint.md)
+
+Repeat this task for the other sync groups.

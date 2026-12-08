@@ -12,21 +12,13 @@
 
 ## Setup
 
-1. On **VN1-SRV10**, sign in as **ad\Administrator**.
-1. Open **Terminal**.
-1. In Terminal, execute the following PowerShell command.
-
-    ````powershell
-    Get-NetAdapter |
-    Where-Object { $PSItem.Name -ne 'VNet1' } |
-    Disable-NetAdapter -Confirm:$false
-    ````
-
-1. Sign out from VN1-SRV10.
 1. On **CL1**, sign in as **ad\Administrator**.
 1. On **CL2**, sign in as **ad\Administrator**.
+1. On **CL1**, disable all network adapters on **VN1-SRV10** except **VNet1**.
 
-If you skipped the practice [Install prerequisites for file server](./Install-prerequisites-for-file-serving.md), on CL1, run ````C:\LabResources\Solutions\New-Shares.ps1````.
+    [Enabling or disabling network adapters](../General/Enabling-or-disabling-network-adapters.md)
+
+If you skipped the practice [Install prerequisites for file serving](../Practices/Install-prerequisites-for-file-serving.md), on CL1, run ````C:\LabResources\Solutions\New-Shares.ps1````.
 
 ## Introduction
 
@@ -49,29 +41,26 @@ Adatum wants to migrate shares to a different server to reduce the number of ser
 
 Perform this task on CL1.
 
-1. Open **Microsoft Edge** and navigate to <https://admincenter>.
-1. In Windows Admin Center, click **vn1-srv7.ad.adatum.com**.
-1. Connected to vn1-srv.ad.adatum.com, under **Tools**, click **Firewall**.
-1. Under Firewall, click the tab **Incoming rules**.
-1. On the tab Incoming rules, click the rule **File and Printer Sharing (SMB-In)** and click **Enable**.
+1. On **VN1-SRV7**, enable the following incoming firewall rules:
 
-    Repeat this step for the following rules:
-
+    * File and Printer Sharing (SMB-In)
     * Netlogon Service (NP-In)
     * Windows Management Instrumentation (DCOM-In)
     * Windows Management Instrumentation (WMI-In)
+
+    [Enabling Windows Firewall rules](../General/Enabling-Windows-Firewall-rules.md)
 
 ### Task 2: Install Storage Migration Service on the orchestration server
 
 Perform this task on CL1.
 
+1. On **VN1-SRV8**, install the feature **Storage Migration Service** (```SMS```).
+
+    [Installing roles and features on Windows Server](../General/Installing-roles-and-features-on-Windows-Server.md)
+
 1. Open **Microsoft Edge** and navigate to <https://admincenter>.
 1. In Windows Admin Center, click **vn1-srv8.ad.adatum.com**.
 1. Connected to vn1-srv8.ad.adatum.com, under **Tools**, click **Storage Migration Service**.
-1. Under Storage Migration Service, click **Install**.
-
-    Wait for the setup to finish. This should take about a minute.
-
 1. In Migrate storage in three steps, activate **Don't show this again** and click **Close**.
 
 ### Task 3: Create a migration job and inventory server

@@ -2,15 +2,16 @@
 
 ## Required VMs
 
-VN1-SRV1
-VN1-SRV10
-CL1
+* VN1-SRV1
+* VN1-SRV10
+* CL1
+* CL2
 
 ## Setup
 
-1. On CL1, sign in as **ad\Administrator**.
-1. On CL2, sign in as **ad\Administrator**.
-1. On VN1-SRV10, sign in as **ad\Administrator**.
+1. On **CL1**, sign in as **ad\Administrator**.
+1. On **CL2**, sign in as **ad\Administrator**.
+1. On **VN1-SRV10**, sign in as **ad\Administrator**.
 
 ## Introduction
 
@@ -35,111 +36,79 @@ In [Exercise 3: Manage access based on device properties does not work as expect
 
 ### Task 1: Enable claims support for domain controllers
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Group Policy Management**.
-1. In Group Policy Management, expand Forest: **ad.adatum.com**, **Domains**, **ad.adatum.com**, and click **Domain Controllers**.
-1. In the context-menu of **Domain Controllers**, click **Create a GPO in this domain, and link it here...**
-1. In New GPO, under **Name**, type **Custom Computer claims support kdc enable** and click **OK**.
-1. In the context-menu of **Custom Computer claims support kdc enable**, click **Edit**.
-1. In Group Policy Management Editor, under  **Computer Configuration**, expand **Policies**, **Administrative Templates**, **System**, and click **KDC**.
-1. In the right pane, double-click **KDC support for claims, compound authentication and Kerberos armoring**.
-1. In KDC support for claims, compound authentication and Kerberos armoring, click **Enabled** and ensure that, under **Claims, compound authenticatin for Dynamic Access Control and Kerberos armoring options**, **Supported** is selected, then click **OK**.
-1. Close **Group Policy management Editor**.
-1. In **Group Policy Management**, in the context-menu of **Domain Controllers**, click **Group Policy Update...**.
-1. In Force Group Policy update, click **Yes**.
-1. In Remote Group Policy update results, ensure, under **Succeeded**, **VN1-SRV1.ad.adatum.com** is listed and click **Close**.
+1. Create the group policy object **Custom Computer claims support kdc enable** and link it to the organizational unit **Domain Controllers**.
 
-#### PowerShell
+    [Creating a group policy object](../General/Creating-a-group-policy-object.md)
 
-Perform this task on CL1.
+    [Linking a group policy object](../General/Linking-a-group-policy-object.md)
 
-1. Run **Terminal** as Administrator.
-1. Create a new group policy object.
+1. Configure KDC support for claims, compound authentication, and Kerberos armoring as **Supported** in the group policy object.
 
-    ````powershell
-    $gpo = New-GPO -Name 'Custom Computer claims support kdc enable'
-    ````
+    #### Group Policy Management Editor
 
-1. Configure KDC support for claims, compound authentication, and Kerberos as supported.
+    1. Open **Group Policy Management**.
+    1. In Group Policy Management, expand Forest: **ad.adatum.com**, **Domains**, **ad.adatum.com**, and click **Group Policy Objects**.
+    1. In the context menu of **Custom Computer claims support kdc enable**, click **Edit**.
+    1. In Group Policy Management Editor, under **Computer Configuration**, expand **Policies**, **Administrative Templates**, **System**, and click **KDC**.
+    1. In the right pane, double-click **KDC support for claims, compound authentication and Kerberos armoring**.
+    1. In KDC support for claims, compound authentication and Kerberos armoring, click **Enabled** and ensure that, under **Claims, compound authentication for Dynamic Access Control and Kerberos armoring options**, **Supported** is selected, then click **OK**.
+    1. Close **Group Policy Management Editor**.
 
-    ````powershell
-    $key = `
-        'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\KDC\Parameters'
-    $gpo | Set-GPRegistryValue `
-        -Key $key `
-        -ValueName 'EnableCbacAndArmor' `
-        -Type DWord `
-        -Value 1
-    $gpo | Set-GPRegistryValue `
-        -Key $key `
-        -ValueName 'CbacAndArmorLevel' `
-        -Type DWord `
-        -Value 1
-    ````
+    #### PowerShell
 
-1. Link the group policy object to the organizational unit Domain Controllers.
+    1. Open **Terminal** as Administrator.
+    1. Configure the policy settings.
 
-    ````powershell
-    $gpo | New-GPLink -Target 'ou=Domain Controllers, dc=ad, dc=adatum, dc=com'
-    ````
+        ````powershell
+        $key = `
+            'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\KDC\Parameters'
+        $gpo = Get-GPO -Name 'Custom Computer claims support kdc enable'
+        $gpo | Set-GPRegistryValue `
+            -Key $key -ValueName 'EnableCbacAndArmor' -Type DWord -Value 1
+        $gpo | Set-GPRegistryValue `
+            -Key $key -ValueName 'CbacAndArmorLevel' -Type DWord -Value 1
+        ````
 
-1. Invoke a group policy update all domain controllers.
+1. Update the group policy on the domain controller **VN1-SRV1**.
 
-    ````powershell
-    Get-ADComputer `
-        -Filter * `
-        -SearchBase 'ou=Domain Controllers, dc=ad, dc=adatum, dc=com' | 
-    Select-object -ExpandProperty DNSHostName | 
-    Invoke-GPUpdate
-    ````
+    [Updating group policy on remote computers](../General/Updating-group-policy-on-remote-computers.md)
 
 ### Task 2: Enable claims support for clients
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Group Policy Management**.
-1. In Group Policy Management, expand Forest: **ad.adatum.com**, **Domains**, **ad.adatum.com**.
-1. In the context-menu of **ad.adatum.com**, click **Create a GPO in this domain, and link it here...**
-1. In New GPO, under **Name**, type **Custom Computer claims support clients enable** and click **OK**.
-1. In the context-menu of **Custom Computer claims support clients enable**, click **Edit**.
-1. In Group Policy Management Editor, under  **Computer Configuration**, expand **Policies**, **Administrative Templates**, **System**, and click **Kerberos**.
-1. In the right pane, double-click **Kerberos client support for claims, compound authentication and Kerberos armoring**.
-1. In Kerberos client support for claims, compound authentication and Kerberos armoring, click **Enabled** and click **OK**.
-1. Close **Group Policy management Editor**.
+1. Create the group policy object **Custom Computer claims support clients enable** and link it to the domain **ad.adatum.com**.
 
-#### PowerShell
+    [Creating a group policy object](../General/Creating-a-group-policy-object.md)
 
-Perform this task on CL1.
+    [Linking a group policy object](../General/Linking-a-group-policy-object.md)
 
-1. Run **Terminal** as Administrator.
-1. Create a new group policy object.
+1. Enable Kerberos client support for claims, compound authentication, and Kerberos armoring in the group policy object.
 
-    ````powershell
-    $gpo = New-GPO -Name 'Custom Computer claims support clients enable'
-    ````
+    #### Group Policy Management Editor
 
-1. Enable Kerberos client support for claims, compound authentication and Kerberos armoring.
+    1. Open **Group Policy Management**.
+    1. In Group Policy Management, expand Forest: **ad.adatum.com**, **Domains**, **ad.adatum.com**, and click **Group Policy Objects**.
+    1. In the context menu of **Custom Computer claims support clients enable**, click **Edit**.
+    1. In Group Policy Management Editor, under **Computer Configuration**, expand **Policies**, **Administrative Templates**, **System**, and click **Kerberos**.
+    1. In the right pane, double-click **Kerberos client support for claims, compound authentication and Kerberos armoring**.
+    1. In Kerberos client support for claims, compound authentication and Kerberos armoring, click **Enabled** and click **OK**.
+    1. Close **Group Policy Management Editor**.
 
-    ````powershell
-    $key = `
-        'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters'
-    $gpo | Set-GPRegistryValue `
-        -Key $key `
-        -ValueName 'EnableCbacAndArmor' `
-        -Type DWord `
-        -Value 1
-    ````
+    #### PowerShell
 
-1. Link the group policy object to the domain.
+    1. Open **Terminal** as Administrator.
+    1. Configure the policy setting.
 
-    ````powershell
-    $gpo | New-GPLink -Target 'dc=ad, dc=adatum, dc=com'
-    ````
+        ````powershell
+        $key = `
+            'HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Kerberos\Parameters'
+        Get-GPO -Name 'Custom Computer claims support clients enable' |
+        Set-GPRegistryValue `
+            -Key $key -ValueName 'EnableCbacAndArmor' -Type DWord -Value 1
+        ````
 
 ## Exercise 2: Manage access based on user properties
 
@@ -153,64 +122,34 @@ Perform this task on CL1.
 
 ### Task 1: Create a new claim type
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Active Directory Administrative Center**.
-1. In Active Directory Administrative Center, click **Dynamic Access Control**.
-1. In Dynamic Access Control, double-click **Claim Types**.
-1. In Claim Types, in the context-menu of the empty area, click **New**, **Claim Type**.
-1. In Create Claim Type, under **Source Attribute**, click **department**.
-1. Under **Suggested Value**, click **The following values are suggested**.
-1. Click **Add...**.
-1. In Add suggested value, in **Value** and in **Display name**, type **Finance**, and click **OK**. Repeat this step for
+1. Create a claim type with the source attribute **department** and the suggested values **Finance**, **IT**, **Marketing**, and **Research**.
 
-    * IT
-    * Marketing
-    * Research
-
-1. In **Create Claim Type: department**, click **OK**.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Create a new claim type from the source attribute **Department** with the suggested values Finance, IT, Marketing, and **Research**.
-
-    ````powershell
-    New-ADClaimType `
-        -DisplayName 'department' `
-        -SourceAttribute `
-            'CN=Department, CN=Schema, CN=Configuration, DC=ad, DC=adatum, DC=com' `
-        -ProtectedFromAccidentalDeletion $true `
-        -SuggestedValues (
-            'Finance', 'IT', 'Marketing', 'Research' | Foreach-Object {
-                New-Object `
-                    -TypeName `
-                        Microsoft.ActiveDirectory.Management.ADSuggestedValueEntry `
-                    -ArgumentList $PSItem, $PSItem, ''
-        })
-    ````
+    [Creating a claim type](../General/Creating-a-claim-type.md)
 
 ### Task 2: Create a new share
 
 Perform this task on CL1.
 
+1. On **VN1-SRV10**, create the share **Research** for a new folder **D:\\Shares\\Research**. Enable access-based enumeration and encrypted data access. Use the following share permissions.
+
+    | Account        | Permission   |
+    |----------------|--------------|
+    | Users          | Change       |
+    | Administrators | Full Control |
+
+    [Creating shares](../General/Creating-shares.md)
+
+    *Note:* If you use PowerShell, add the parameters **-FolderEnumerationMode AccessBased** and **-EncryptData $true** to **New-SmbShare**. Create the folder first.
+
 1. Open **Server Manager**.
-1. In Server Manager, in the left pane, click **File and Storage Services**.
-1. In File and Storage Services > Servers, on the left, click **Shares**.
-1. In Server Manager > File and Storage Services > Shares, under **SHARES**, click **Tasks**, **New Share**.
-1. In the New Share Wizard, on page **Select Profile**, ensure **SMB Share - Quick** is selected and click **Next >**.
-1. Under **Share location**, click **D:** and click **Next >**.
-1. On page Share Name, in **Share name**, type **Research** and click **Next >**.
-1. On page Other Settings, activate the checkboxes **Enable access-based enumeration** and **Encrypt data access**. Click **Next >**.
-1. On page **Permissions**, click **Customize permissions...**.
-<!-- 1. Advanced Security Settings for Research, click the tab **Central Policy**.
-1. On tab Central Policy, beside **Central Policy**, click **Change**. In the drop-down, click **Research Policy**. Beside **Applies to** ensure **This folder, subfolders and files** is selected. Click **OK**. -->
-1. In Advanced Security Settings for Research, on tab **Permissions**, click **Disable inheritance**.
-1. In the dialog **What would you like to do with the current inherited permissioons?**, click **Convert inherited permissions into explicit permissions on this object.**
+1. In Server Manager, click **File and Storage Services**, **Shares**.
+1. In Shares, in the context menu of **Research**, click **Properties**.
+1. In Research Properties, click the page **Permissions**.
+1. Under **Permissions**, click **Customize permissions...**.
+1. In Advanced Security Settings for Research, on the tab **Permissions**, click **Disable inheritance**.
+1. In the dialog **What would you like to do with the current inherited permissions?**, click **Convert inherited permissions into explicit permissions on this object.**
 1. Under **Permission entries**, click the first entry with the **Principal** **Users (VN1-SRV10\\Users)** and click **Remove**. Repeat this step for all entries except for those with Principal **Administrators**, **SYSTEM**, and **CREATOR OWNER**.
 1. Click **Add**.
 1. In Permission Entry for Research, click **Select a principal**.
@@ -227,31 +166,13 @@ Perform this task on CL1.
     * Value
     * Research
 
-1. Click **OK**.
-1. In **Advanced Security Settings for Research**, click the tab **Share**.
-1. On the tab Share, click **Add**.
-1. In Permission Entry for Research, click **Select a principal**.
-1. In Select User, Computer, Service Account, or Group, click **Locations...**
-1. In Locations, click **VN1-SRV10.ad.adatum.com** and click **OK**.
-1. In **Select User, Computer, Service Account, or Group**, in **Enter the object name to select**, type **Users** and click **OK**.
-1. In **Permission entry for Research**, under **Permissions**, activate **Change** and click **OK**.
-1. In **Advanced Security Settings for ...**, on the tab Share, click **Add**.
-1. In Permission entry for Research, click **Select a principal**.
-1. In **Select User, Computer, Service Account, or Group**, in **Enter the object name to select**, type **Administrators** and click **OK**.
-1. In **Permission entry for Research**, under **Permissions**, activate the checkbox **Full Control** and click **OK**.
-1. In **Advanced Security Settings for Research**, click the permission entry with the **Principal** **Everyone** and click **Remove**.
+    ![Permission entry for Research with a user claim][figure 1]
 
-    > The permission entries should be equal to the table below.
-
-    | Principal                                  | Type  | Access         |
-    |--------------------------------------------|-------|----------------|
-    | Users (VN1-SRV10\\Users)                   | Allow | Change         |
-    | Administrators (VN1-SRV10\\Administrators) | Allow | Full Control   |
+    *Figure 1: Permission entry for Research with a user claim*
 
 1. Click **OK**.
-1. In **New Share Wizard**, on page **Permissions**, click **Next >**.
-1. On page Confirm selections, click **Create**.
-1. On page Results, click **Close**.
+1. In **Advanced Security Settings for Research**, click **OK**.
+1. In **Research Properties**, click **OK**.
 
 ### Task 3: Verify access to the share
 
@@ -310,12 +231,9 @@ Perform this task on CL1.
 1. On tab Attribute Editor, click **department** and click **Edit**.
 1. In String Attribute Editor, under **Value**, type **Research** and click **OK**.
 1. In **CL2**, click **OK**.
-1. Open **Terminal**
 1. Restart **CL2**.
 
-    ````powershell
-    Restart-Computer -ComputerName CL2 -Protocol WSMan -Force
-    ````
+    [Restarting a server](../General/Restarting-a-server.md)
 
 #### PowerShell
 
@@ -337,9 +255,7 @@ Perform this task on CL1.
 
 1. Restart **CL2**.
 
-    ````powershell
-    Restart-Computer -ComputerName CL2 -Protocol WSMan -Force
-    ````
+    [Restarting a server](../General/Restarting-a-server.md)
 
 ### Task 2: Modify the share permissions
 
@@ -364,6 +280,10 @@ Perform this task on CL1.
     * Equals
     * Value
     * Research
+
+    ![Permission entry for Research with a user claim and a device claim][figure 2]
+
+    *Figure 2: Permission entry for Research with a user claim and a device claim*
 
 1. Click **OK**.
 1. In **Advanced Security Settings for Research**, click **OK**.
@@ -410,68 +330,44 @@ Perform this task on CL1.
 
 ### Task 1: Create a new claim type for users
 
-#### Desktop experience
-
 Perform this task on CL1.
 
-1. Open **Active Directory Administrative Center**.
-1. In Active Directory Administrative Center, click **Dynamic Access Control**.
-1. In Dynamic Access Control, double-click **Claim Types**.
-1. In Claim Types, in the context-menu of the empty area, click **New**, **Claim Type**.
-1. In Create Claim Type, under **Source Attribute**, click **department** and click **OK**.
-1. In **Active Directory Administrative Center**, click **ad (local)**.
-1. In ad (local), double-click **Managers**.
-1. In Managers, double-click **Harry Lawrence**.
-1. In Harry Lawrence, under **Organization**, in **Job title**, type **Data Protection Manager** and click **OK**.
-1. In **Active Directory Administrative Center**, click **ad (local)**.
-1. In ad (local), double-click **Marketing**.
-1. In Managers, double-click **Elise Hughes**.
-1. In Elise Hughes, under **Organization**, in **Job title**, type **Data Protection Manager** and click **OK**.
+1. Create a claim type with the source attribute **title**.
 
-#### PowerShell
+    [Creating a claim type](../General/Creating-a-claim-type.md)
 
-Perform this task on CL1.
+1. For the users **Harry Lawrence** and **Elise Hughes**, set the property **Job title** to **Data Protection Manager**.
 
-1. Open **Terminal**.
-1. Create a new claim type from the source attribute **Department** with the suggested values Finance, IT, Marketing, and **Research**.
+    #### Active Directory Administrative Center
 
-    ````powershell
-    New-ADClaimType `
-        -DisplayName 'title' `
-        -SourceAttribute `
-            'CN=Title, CN=Schema, CN=Configuration, DC=ad, DC=adatum, DC=com' `
-        -ProtectedFromAccidentalDeletion $true
-    ````
+    1. Open **Active Directory Administrative Center**.
+    1. In Active Directory Administrative Center, click **ad (local)**.
+    1. In ad (local), double-click **Managers**.
+    1. In Managers, double-click **Harry Lawrence**.
+    1. In Harry Lawrence, under **Organization**, in **Job title**, type **Data Protection Manager** and click **OK**.
+    1. In **Active Directory Administrative Center**, click **ad (local)**.
+    1. In ad (local), double-click **Marketing**.
+    1. In Marketing, double-click **Elise Hughes**.
+    1. In Elise Hughes, under **Organization**, in **Job title**, type **Data Protection Manager** and click **OK**.
 
-1. For user **Harry** and **Elise**, set the property title to **Data Protection Manager**.
+    #### PowerShell
 
-    ````powershell
-    'Harry', 'Elise' | ForEach-Object { 
-        Set-ADUser -Identity $PSItem -Title 'Data Protection Manager'
-    }
-    ````
+    1. Open **Terminal**.
+    1. Set the title of the users.
+
+        ````powershell
+        'Harry', 'Elise' | ForEach-Object {
+            Set-ADUser -Identity $PSItem -Title 'Data Protection Manager'
+        }
+        ````
 
 ### Task 2: Enable resource property
 
-#### Desktop Experience
-
 Perform this task on CL1.
 
-1. Open **Active Directory Administrative Center**.
-1. In Active Directory Administrative Center, click **Dynamic Access Control**.
-1. In Dynamic Access Control, double-click **Resource Properties**.
-1. In Resource Properties, in the context-menu of **Confidentiality**, click **Enable**.
+1. Enable the resource property **Confidentiality** (```Confidentiality_MS```).
 
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Enable the resource property **Confidentiality_MS**.
-
-    ````powershell
-    Set-ADResourceProperty -Identity 'Confidentiality_MS'-Enabled $true
-    ````
+    [Enabling a resource property](../General/Enabling-a-resource-property.md)
 
 ### Task 3: Modify resource property
 
@@ -530,6 +426,10 @@ Perform this task on CL1.
     * Not exists
 
     Now, the permission entry should look like in [figure 3].
+
+    ![Permission entry for Finance with conditions][figure 3]
+
+    *Figure 3: Permission entry for Finance with conditions*
 
 1. Click **OK**.
 
@@ -612,12 +512,12 @@ Perform this task on CL1.
 
     > In **Advanced Security Settings for Permissions**, the entries should be equal to the table below.
 
-    | Type  | Principal                            | Type  | Access         | Condition                                     | Inherited from |
-    |-------|--------------------------------------|-------|----------------|-----------------------------------------------|----------------|
-    | Allow | OWNER RIGHTS                         | Allow | Full Control   |                                               | None           |
-    | Allow | Administrators (CL1\\Administrators) | Allow | Full Control   |                                               | None           |
-    | Allow | SYSTEM                               | Allow | Full Control   |                                               | None           |
-    | Allow | Authenticated Users                  | Allow | Modify         | (User.title Equals "Data Protection Manager") | None           |
+    | Type  | Principal                            | Type  | Access       | Condition                                     | Inherited from |
+    |-------|--------------------------------------|-------|--------------|-----------------------------------------------|----------------|
+    | Allow | OWNER RIGHTS                         | Allow | Full Control |                                               | None           |
+    | Allow | Administrators (CL1\\Administrators) | Allow | Full Control |                                               | None           |
+    | Allow | SYSTEM                               | Allow | Full Control |                                               | None           |
+    | Allow | Authenticated Users                  | Allow | Modify       | (User.title Equals "Data Protection Manager") | None           |
 
 1. Click **OK**.
 1. In **Create Central Access Rule: Allow Modify on Confidentiality High for DPM**, click **OK**.
@@ -633,20 +533,22 @@ Perform this task on CL1.
 
 Perform this task on CL1.
 
-1. Open **Group Policy Management**.
-1. In Group Policy Management, expand **Forest: ad.adatum.com**, **Domains**, **ad.adatum.com** and click **ad.adatum.com**
-1. In the context-menu of **ad.adatum.com**, click **Create a GPO in this domain and Link it here...**.
-1. In New GPO, in **Name**, type **Custom Computer Central Access Policies** and click **OK**.
-1. In **Group Policy Management**, in the context-menu of **Custom Computer Central Access Policies**, click **Edit**.
-1. In Group Policy Management Editor, expand **Computer Configuration**, **Policies**, **Windows Settings**, **Security Settings**, **File System**, and click **Central Access Policy**.
-1. In the context-menu of **Central Access Policy**, click **Manage Central Access Policies...**
-1. In Central Access Policies Configuration, click **GDPr Policy**, click **Add \>**, and click **OK**.
-1. Open **Terminal**.
-1. Invoke a group policy update on **VN1-SRV10**.
+1. Create the group policy object **Custom Computer Central Access Policies** and link it to the domain **ad.adatum.com**.
 
-    ````powershell
-    Invoke-GPUpdate -Computer VN1-SRV10
-    ````
+    [Creating a group policy object](../General/Creating-a-group-policy-object.md)
+
+    [Linking a group policy object](../General/Linking-a-group-policy-object.md)
+
+1. Open **Group Policy Management**.
+1. In Group Policy Management, expand **Forest: ad.adatum.com**, **Domains**, **ad.adatum.com**, and click **Group Policy Objects**.
+1. In the context menu of **Custom Computer Central Access Policies**, click **Edit**.
+1. In Group Policy Management Editor, expand **Computer Configuration**, **Policies**, **Windows Settings**, **Security Settings**, **File System**, and click **Central Access Policy**.
+1. In the context menu of **Central Access Policy**, click **Manage Central Access Policies...**
+1. In Central Access Policies Configuration, click **GDPR Policy**, click **Add \>**, and click **OK**.
+1. Close **Group Policy Management Editor**.
+1. Update the group policy on **VN1-SRV10**.
+
+    [Updating group policy on remote computers](../General/Updating-group-policy-on-remote-computers.md)
 
 ### Task 3: Use Central Access Policy
 
@@ -661,15 +563,12 @@ Perform this task on CL1.
 
     If you do not see the tab **Central Policy**, wait for a few minutes, or follow these steps:
 
-    1. Open **Terminal**.
     1. Restart **VN1-SRV10**.
 
-        ````powershell
-        Restart-Computer VN1-SRV10 -Force
-        ````
+        [Restarting a server](../General/Restarting-a-server.md)
 
 1. On tab Central Policy, beside **Central Policy**, click **Change**. In the drop-down, click **GDPR Policy**. Beside **Applies to**, click **Files only**. Click **OK**.
-1. In **Marekting Properties**, click **OK**.
+1. In **Marketing Properties**, click **OK**.
 
     A red banner **Expression evaluated to false** appears on top of the dialog.
 
@@ -701,6 +600,6 @@ Perform this task on CL2.
 
 1. Sign out.
 
-[figure 1]:/images/Permission-entry-for-research.png
-[figure 2]:/images/Permission-entry-for-research-with-device-claim.png
-[figure 3]:/images/Permission-entry-for-finance.png
+[figure 1]: ../../images/Permission-entry-for-research.png
+[figure 2]: ../../images/Permission-entry-for-research-with-device-claim.png
+[figure 3]: ../../images/Permission-entry-for-finance.png
