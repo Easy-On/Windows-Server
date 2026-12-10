@@ -11,6 +11,8 @@
 1. On **CL1**, sign in as **ad\\Administrator**.
 2. On **CL2**, sign in as **ad\\Pia**.
 
+If you skipped the lab [Manage servers remotely using Microsoft Management Console](../Labs/Manage-servers-remotely-using-Microsoft-Management-Console.md), on CL1, run ````C:\LabResources\Solutions\Enable-ComputerRemoteManagement.ps1````.
+
 ## Introduction
 
 Because of regulatory requirements, Adatum needs to audit all read operations on finance files. Furthermore, Adatum wants to audit delete operations on all files on any share of the file servers.
