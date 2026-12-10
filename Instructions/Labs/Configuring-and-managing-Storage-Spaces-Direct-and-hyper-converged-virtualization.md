@@ -167,7 +167,7 @@ Note: The failover cluster installation must have finished before.
 
    ````powershell
    Set-ClusterQuorum `
-      -Cluster $cluster -FileShareWitness '\\VN1-CLST1-FS\Witness\'
+      -Cluster $cluster -FileShareWitness '\\VN1-CLST1-FS\Witness'
    ````
 
 ### Task 5: Enable Storage Spaces Direct
@@ -187,7 +187,7 @@ Peform these steps on CL1.
         -Value 1 `
         -PropertyType DWORD `
         -Force
-    } 
+    }
    ````
 
 1. Set the MediaType of all disks to **HDD**
@@ -226,7 +226,7 @@ Peform these steps on CL1.
 
    ````powershell
    $cluster = Get-Cluster -Name VN1-CLST2
-   $cluster.ResiliencyDefaultPeriod = 10 
+   $cluster.ResiliencyDefaultPeriod = 10
    ````
 
 ### Task 6: Create virtual disks and volumes
@@ -463,10 +463,10 @@ Perform this task on the host.
 
     ````powershell
     $vMName = @('WIN-VN1-SRV6', 'WIN-VN1-SRV7', 'WIN-VN1-SRV11', 'WIN-VN1-SRV12')
-    $vMName | ForEach-Object { 
+    $vMName | ForEach-Object {
       Stop-VM -VMName $PSItem
       Set-VMProcessor -VMName $PSItem -ExposeVirtualizationExtensions $true
-      
+
       Get-VMNetworkAdapter -VMName $PSItem |
       Set-VMNetworkAdapter -MacAddressSpoofing On
 
@@ -577,7 +577,7 @@ Perform this task on CL1.
 1. Open **Failover Cluster Manager**.
 1. In Failover Cluster Manager, expand **VN1-CLST2.ad.adatum.com** and click **Roles**.
 1. Under Roles (1), in the context-menu of **VN1-SRV24**, click **Connect...**.
-1. In VN1-SRV23 on VN1-SRV4 - Virtual Machine Connection, click on the desktop, **System tools**, **ControlPanel**.
+1. In VN1-SRV24 on VN1-SRV6 - Virtual Machine Connection, click on the desktop, **System tools**, **ControlPanel**.
 1. In ControlPanel, click **Network**.
 1. In Network, under **IP Address**, type  **10.1.1.192**. Under **Gateway**, type **10.1.1.1**. Under **NameServers**, type **10.1.1.8**. Ensure that under **Save Configuration**, **Yes** is selected. Click **Apply** and click **Exit**.
 

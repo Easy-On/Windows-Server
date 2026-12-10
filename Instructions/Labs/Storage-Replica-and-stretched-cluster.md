@@ -13,7 +13,6 @@
 ## Setup
 
 1. On CL1, sign in as **ad\Administrator**.
-1. On VN2-SRV1, sign in as **ad\Administrator**.
 
 ## Exercises
 
@@ -152,7 +151,7 @@ Perform these steps on CL1.
       New-IscsiVirtualDisk `
          -Path $PSItem.Path `
          -SizeBytes $PSItem.SizeBytes `
-         -ComputerName $computerName 
+         -ComputerName $computerName
    }
    ````
 
@@ -174,17 +173,17 @@ Perform these steps on CL1.
 1. Add the iSCSI virtual disks to the iSCSI target.
 
    ````powershell
-   $diskParams | Where-Object { $PSItem.Path -like "$path\VN2-*" } | ForEach-Object { 
+   $diskParams | Where-Object { $PSItem.Path -like "$path\VN2-*" } | ForEach-Object {
       Add-IscsiVirtualDiskTargetMapping `
          -TargetName "VN2-CLST1" `
          -Path $PSItem.Path `
-         -ComputerName $computerName 
+         -ComputerName $computerName
    }
-   $diskParams | Where-Object { $PSItem.Path -like "$path\VN3-*" } | ForEach-Object { 
+   $diskParams | Where-Object { $PSItem.Path -like "$path\VN3-*" } | ForEach-Object {
       Add-IscsiVirtualDiskTargetMapping `
          -TargetName "VN3-CLST1" `
          -Path $PSItem.Path `
-         -ComputerName $computerName 
+         -ComputerName $computerName
    }
    ````
 
@@ -278,7 +277,7 @@ Perform these steps on CL1.
    # Parameters supporting arrays accept comma-separated lists
    # In this case Initialize-Disk accepts <uint32[]> for the parameter -Number
    # See Get-Help Initialize-Disk for more information.
-   Initialize-Disk -CimSession $cimSession -Number 1, 2 
+   Initialize-Disk -CimSession $cimSession -Number 1, 2
    ````
 
 1. Create ReFS formatted volumes using the maximum size. Refer to the table below to assign drive letters and labels ([figure 2] and [figure 3]).
@@ -371,7 +370,7 @@ Perform this task on VN2-SRV1.
 
    Note: Due to a bug in Windows Server, the Storage Replica test cannot plot the results with regional settings other than English (United States).
 
-1. Open **Window PowerShell (Admin)**.
+1. Open **Terminal (Admin)**.
 1. Create a new directory **C:\Temp**.
 
    ````powershell
@@ -405,55 +404,12 @@ From **\\\VN2-SRV1\\C$\\Temp** open the report in a browser.
 
 ## Exercise 3: Create a stretched Hyper-V cluster
 
-1. [Install the failover clustering feature](#task-1-install-the-failover-clustering-feature) on VN2-SRV1 and VN3-SRV1
-1. [Add cluster nodes to group](#task-2-add-cluster-nodes-to-group) Witness Modify: VN2-SRV1 and VN3-SRV1
-1. [Create a failover cluster](#task-3-create-a-failover-cluster) with VN2-SRV1 and VN3-SRV1 as nodes and the IP addresses 10.1.2.9 and 10.3.9; use \\\\vn1-clst1-fs\\Witness as witness and set the resilience default period to 10; set the preffered site to the 10.1.2.0 subnet; add all available disks to the cluster
-1. [Add disk to cluster shared volume](#task-4-add-disk-to-cluster-shared-volumes): disk Data from VN2-SRV1
-1. [Configure storage replica](#task-5-configure-storage-replica) to replicate the Data volume from VN2-SRV1 to VN3-SRV1 using the Log volume as log disk
+1. [Add cluster nodes to group](#task-1-add-cluster-nodes-to-group) Witness Modify: VN2-SRV1 and VN3-SRV1
+1. [Create a failover cluster](#task-2-create-a-failover-cluster) with VN2-SRV1 and VN3-SRV1 as nodes and the IP addresses 10.1.2.9 and 10.3.9; use \\\\vn1-clst1-fs\\Witness as witness and set the resilience default period to 10; set the preffered site to the 10.1.2.0 subnet; add all available disks to the cluster
+1. [Add disk to cluster shared volume](#task-3-add-disk-to-cluster-shared-volumes): disk Data from VN2-SRV1
+1. [Configure storage replica](#task-4-configure-storage-replica) to replicate the Data volume from VN2-SRV1 to VN3-SRV1 using the Log volume as log disk
 
-### Task 1: Install the failover clustering feature
-
-#### Desktop Experience
-
-Perform this task on CL1.
-
-1. Open Server Manager.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Features**.
-1. In the Add Rules and Features Wizard, on page **Before You Begin**, click **Next >**.
-1. On page Installation Type, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On page Server Selection, click **VN2-SRV1.ad.adatum.com** and click **Next >**.
-1. On page Server Roles, click **Next >**.
-1. On page Features, activate **Failover Clustering**.
-1. In Add features that are required for Failover Clustering, click **Add Features**.
-1. In **Add Roles and Features Wizard**, on page **Features**, click **Next >**.
-1. On page Confirmation, verify your selection and click **Install**.
-1. On  page **Results**, do not wait for the installation to succeed. Click **Close**.
-
-Repeat the steps of this task to install the role on **VN3-SRV1**.
-
-Do not wait for the installation to succeed. Continue with the next task.
-
-#### PowerShell
-
-Perform this task on CL1.
-
-1. Open **Terminal**.
-1. Install **Failover Clustering** on **VN2-SRV1** and **VN3-SRV1**
-
-    ````powershell
-    Invoke-Command `
-      -ComputerName VN2-SRV1, VN3-SRV1 `
-      -ScriptBlock {
-        Install-WindowsFeature `
-            -Name Failover-Clustering `
-            -IncludeManagementTools `
-            -Restart
-    }
-    ````
-
-Do not wait for the installation to succeed. Continue with the next task.
-
-### Task 2: Add cluster nodes to group
+### Task 1: Add cluster nodes to group
 
 Perform this task on CL1.
 
@@ -461,14 +417,14 @@ Perform this task on CL1.
 1. In Active Directory Administrative Center, click **ad (local)**.
 1. In ad (local), double-click **Entitling groups**.
 1. In Entitling groups, double-click **Witness Modify**.
-1. In Witness VN1-CLST Modify, click **Members**.
+1. In Witness Modify, click **Members**.
 1. Under Members, click **Add...**.
 1. In Select Users, Contacts, Computers, Services Accounts, or Groups, click **Object Types...**.
 1. In Object Types, activate **Computers** and click **OK**.
 1. In **Select Users, Contacts, Computers, Services Accounts, or Groups**, under **Enter the object names to select**, type **VN2-SRV1; VN3-SRV1** and click **OK**.
 1. In **Witness VN1-CLST Modify**, click **OK**.
 
-### Task 3: Create a failover cluster
+### Task 2: Create a failover cluster
 
 <!-- #### Windows Admin Center
 
@@ -513,10 +469,10 @@ Perform these steps on CL1.
    ````powershell
    <#
    CIM sessions are a way to run commands using the CIM interface on remote
-   computers 
+   computers
    #>
    $cimSession = New-CimSession -ComputerName $node
-   
+
    New-ClusterFaultDomain -CimSession $cimSession[0] -Name Primary -Type Site
    New-ClusterFaultDomain -CimSession $cimSession[0] -Name Secondary -Type Site
    ````
@@ -600,20 +556,20 @@ Perform this task on VN2-SRV1.
 
    ````powershell
    $gw = Get-ADComputer -Identity "srv2"
-   Set-ADComputer $clusterName -PrincipalsAllowedToDelegateToAccount $gw 
+   Set-ADComputer $clusterName -PrincipalsAllowedToDelegateToAccount $gw
    ````
  -->
-### Task 4: Add disk to cluster shared volumes
+### Task 3: Add disk to cluster shared volumes
 
-Perform this task on CL1.
+Perform this task on VN2-SRV1.
 
 1. Open **Failover Cluster Manager**.
 1. In Failover Cluster Manager, in the context-menu of **Failover Cluster Manager**, click **Connect to Cluster...**
-1. Select Cluster, type **VN2-VN3-CLST1.ad.adatum.com** and click **OK**.
+1. Click **OK**.
 1. In Failover Cluster Manager, expand **VN2-VN3-CLST1.ad.adatum.com**, **Storage**, and click **Disks**.
 1. Under Disks (4), in the context menu of the disk with **Capacity** of **20 GB** with a **Status** of **Online**, click **Add to Cluster Shared Volumes**.
 
-### Task 5: Configure storage replica
+### Task 4: Configure storage replica
 
 Perform this task on VN2-SRV1.
 
@@ -668,25 +624,16 @@ You can continue with the lab, but the failover will only succeed, when the **Re
 
 #### Desktop Experience
 
-Perform this task on CL1.
+**Perform this task on VN2-SRV1 and VN1-SRV3.**
 
-1. Open Server Manager.
-1. In Server Manager, in the menu, click **Manage**, **Add Roles and Reatures**.
-1. In the Add Rules and Features Wizard, on page **Before You Begin**, click **Next >**.
-1. On page Installation Type, ensure **Role-based or feature-based installation** is selected and click **Next >**.
-1. On page Server Selection, click **VN2-SRV1.ad.adatum.com** and click **Next >**.
-1. On page Server Roles, activate **Hyper-V**
-1. In Add features that are required for Hyper-V, click **Add Features**.
-1. In **Add Roles and Features Wizard**, on page **Server Roles**, click **Next >**.
-1. On page Features, click **Next >**.
-1. On page Hyper-V, click **Next >**.
-1. On page Virtual Switches, click **Next >**.
-1. On page Virtual Machine Migration, click **Next >**.
-1. On page Default Stores, in **Default location for virtual hard disk files**, type **C:\\ClusterStorage\\Volume1\\Hyper-V\\Virtual Hard Disks**. In **Default location for virtualmachine configuration files**, type **C:\\ClusterStorage\\Volume1\\Hyper-V**. Click **Next >**.
-1. On page Confirmation, activate **Restart the destination server automatically if required** and click **Install**.
-1. On  page **Results**, wait for the installation to succeed, then click **Close**.
+1. Open **Terminal**.
+1. Configure the Boot Configuration Data Store to automatical launch the hypervisor.
 
-Repeat the steps of this task to install the role on **VN3-SRV1**.
+    ````powershell
+    bcdedit /set hypervisorlaunchtype auto
+    ````
+
+1. Restart the computer
 
 #### PowerShell
 
@@ -710,6 +657,17 @@ Perform this task on CL1.
       -VirtualHardDiskPath `
          'C:\ClusterStorage\Volume1\Hyper-V\Virtual Hard Disks' `
         -VirtualMachinePath 'C:\ClusterStorage\Volume1\Hyper-V'
+    ````
+
+1. Enable Live Migration on VN2-SRV1 and VN3-SRV1.
+
+   ````powershell
+   Set-VMHost `
+      -UseAnyNetworkForMigration $true `
+      -VirtualMachineMigrationAuthenticationType CredSSP `
+      -MaximumVirtualMachineMigrations 2 `
+      -ComputerName $computerName
+   Enable-VMMigration -Computername $computerName
     ````
 
 ### Task 2: Create a virtual machine
